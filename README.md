@@ -11,3 +11,5 @@ For a smoke test, try the Agent and Terminal buttons, copy a command, press / to
 Use [Cloudflare’s static HTML setup](https://developers.cloudflare.com/pages/framework-guides/deploy-anything/) with the GitHub repository abradburne/rain-website. Choose main for production, leave the project root at the repository root, use no framework preset, set the build command to `exit 0` and publish the repository root `/`. Check the preview URL before attaching a domain.
 
 Add bloodrain.dev under the Pages project's Custom domains in the account holding the domain's active Cloudflare zone. Review existing DNS records first. Follow the [apex domain guide](https://developers.cloudflare.com/pages/configuration/custom-domains/). Verify HTTPS, the [extensionless documentation URL](https://developers.cloudflare.com/pages/configuration/serving-pages/), /docs#agents and /llms.txt after activation.
+
+Keep CSS and script URLs in both HTML files up to date with the first 12 hex digits of the SHA-256 of each asset. The version bypasses stale browser caches when an older design used the same filenames. Pages revalidates cached responses through _headers.
