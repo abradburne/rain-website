@@ -148,6 +148,7 @@ rain migrate</code></pre>
 <p>Rain backfills added scalar columns with zero or an empty string. Define foreign keys when creating a table. Specify a referenced model first. A delete with dependent records returns HTTP 409. To enforce uniqueness for a join, use a composite index.</p>
 <pre><code>rain generate model Assignment project_id:Project user_id:User
 rain generate unique Assignment project_id user_id</code></pre>
+<p>For a frequent latest-by-project query, preview a non-unique index with <code>rain generate index Task project_id id --dry-run --brief</code>. Remove both flags to generate it, review <code>rain plan</code> and run <code>rain migrate</code>. Measure read and write performance before keeping an index.</p>
 <h2>Query related records</h2>
 <p>Inside a Blood function with <code>needs { sql.Db } fails { sql.Error }</code>, filter by a project you have authorized and preload the creators.</p>
 <pre><code>let q = TaskQuery {}
@@ -157,6 +158,7 @@ q.page(50)?
 let total = q.count()?
 let tasks = q.all()?
 let creators = preload_tasks_creator_id(tasks)?</code></pre>
+<p>Use <code>q.filter(sql"id &lt; $cursor")</code> to add a parenthesized predicate with bound values. Call <code>let page = q.select()</code> in place of <code>q.all()</code> to embed the ordered, limited query in a larger statement. Keep authorization inside the page and specify the final sort on the outer query. <a href="https://github.com/abradburne/ember-rain/blob/main/content.blood">Ember’s message history</a> uses this pattern to join only the authors and files in view.</p>
 <p>Count ignores pagination. Preloads use batches of 400 IDs. In <code>models.blood</code>, match the task draft in <code>validate_model</code> and use <code>errors.length("body",draft.body.trim(),1,4096)</code> for field-level 422 responses.</p>
 <h2>Recover a migration</h2>
 <p>Run one migrator at a time. Each version commits separately. Fix a failed version and rerun migration to resume. Preserve the generated history in <code>rain_generated.blood</code>. Rain has no automatic down migrations.</p>
@@ -171,6 +173,10 @@ let creators = preload_tasks_creator_id(tasks)?</code></pre>
   {+body}
 &lt;/section&gt;</code></pre>
 <p>The text binding escapes a string. The slot accepts a compiled Markup value, such as <code>view_card(view_logout(csrf),"Account")</code>. Rain sorts parameters by binding name, so moving the slot in the template preserves the call signature. Keep untrusted text out of raw Markup. Bindings in tags, scripts and styles are rejected.</p>
+<p>Rendering a list? Append directly to one HTML buffer. The generated append function uses the same escaped text and trusted slots.</p>
+<pre><code>let cards = http.HtmlBuf.new()
+for task in tasks { append_view_card(mut cards,Markup {},task.body) }
+let content = Markup { html:cards.finish().into_str() }</code></pre>
 <pre><code>rain views
 rain views --check
 rain client --check
