@@ -1,4 +1,4 @@
-# Rain 0.2
+# Rain 0.0.1
 
 > An agent-first web framework for Blood 0.0.22. Pre-alpha. Blood crypto and TLS are unaudited. Use isolated test data.
 
@@ -6,6 +6,8 @@
 
 - [Developer guides](https://bloodrain.dev/docs) and [agent workflow](https://bloodrain.dev/docs#agents).
 
+- [Ember example](https://github.com/abradburne/ember-rain) with private chat and job tracing.
+- [Request debugging](https://github.com/abradburne/rain/blob/main/DEBUGGING.md) and [CLI examples](https://bloodrain.dev/docs#debug).
 - [Rain](https://github.com/abradburne/rain): CLI, generators and examples.
 - [Quickstart and guide](https://github.com/abradburne/rain/blob/main/README.md): models, views, policies, tests and sessions.
 - [Storage](https://github.com/abradburne/rain/blob/main/STORAGE.md): provider contract, upload protocol and cleanup.
@@ -20,4 +22,6 @@ Read the generated AGENTS.md and .agents/skills/rain/SKILL.md before editing an 
 
 The public API lives in web.json. Enforce session and membership checks in web_app.blood. Keep user data out of raw Markup. Use rain views to generate bindings, then rain views --check, rain client --check, rain test --json and blood check. Check exit codes before reading output.
 
-For diagnostics use rain storage explain, rain jobs status, rain ready and rain metrics. Keep session keys, request bodies, upload headers, signed URLs and database credentials private.
+Run rain doctor and rain watch --once --errors. Use X-Request-ID with rain explain ID and rain watch --trace ID --once. Run rain replay ID to compare synthetic status and decisions in memory. Exit 2 means a difference. Export a Blood case with rain replay ID --test. Configure synthetic fixtures in debug.blood. Production recording is opt-in with RAIN_TRACE=1.
+
+For storage and queue diagnostics use rain storage explain, rain jobs status, rain ready and rain metrics. Keep session keys, request bodies, upload headers, signed URLs and database credentials private.

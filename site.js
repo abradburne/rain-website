@@ -31,7 +31,7 @@ if(topics){
     const id=location.hash||'#start'
     for(const a of chapters)a.classList.toggle('active',a.hash===id)
     const active=one('article:target')||one('article')
-    document.title=one('h1',active).textContent+' — Rain 0.2'
+    document.title=one('h1',active).textContent+' — Rain 0.0.1'
     toggle(false)
     window.scrollTo(0,0)
   }
@@ -63,9 +63,15 @@ function choose(n){
 }
 function search(){
   results.replaceChildren()
-  const words=input.value.trim().toLowerCase().split(/\s+/)
+  const words=input.value.trim().toLowerCase().replace(/^rain(?:\s+|$)/,'').replace(/--(?=\w)/g,'').split(/\s+/)
   const matches=guides.filter(g=>words.every(w=>g.join(' ').toLowerCase().includes(w)))
-  matches.sort((a,b)=>Number(b[1].toLowerCase().includes(words[0]))-Number(a[1].toLowerCase().includes(words[0])))
+  const command={new:'start',web:'start',dev:'start',explain:'debug',replay:'debug',doctor:'debug',watch:'debug',storage:'files',test:'test',jobs:'jobs',inspect:'agents'}[words[0]]
+  if(!matches.length && command && words.length>1){
+    const fallback=guides.find(g=>g[0]===command)
+    if(fallback)matches.push(fallback)
+  }
+  const rank=g=>g[0]===command?2:Number(g[1].toLowerCase().includes(words[0]))
+  matches.sort((a,b)=>rank(b)-rank(a))
   for(const [id,title,description] of matches){
     const a=document.createElement('a')
     a.href='docs.html#'+id
@@ -100,7 +106,7 @@ const guides=[
     "start",
     "Get started",
     "Build a local web app with accounts, HTML views, a typed browser client and a SQLite database.",
-    "CLI quickstart install macOS Linux git clone build dev register server"
+    "new web CLI quickstart install macOS Linux git clone build dev register server"
   ],
   [
     "agents",
@@ -160,7 +166,7 @@ const guides=[
     "debug",
     "Debugging",
     "Start with the failing request.",
-    "ready metrics health logs request ID inspect storage explain debug server job retry"
+    "doctor explain watch once errors after route replay trace X-Request-ID RainError synthetic test debug.blood policy CSRF checkpoints RAIN_TRACE ready metrics health logs inspect storage debug server job retry"
   ],
   [
     "release",

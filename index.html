@@ -6,9 +6,29 @@
 <title>Rain — The agent-first web framework for Blood</title>
 <meta name="description" content="Build web apps in Blood with typed routes, server-rendered HTML, TypeScript clients, durable jobs and a CLI that agents can inspect.">
 <link rel="canonical" href="https://bloodrain.dev/">
+<meta name="theme-color" content="#080808">
 <meta property="og:url" content="https://bloodrain.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rain — The agent-first web framework for Blood">
+<meta property="og:description" content="Build web apps with typed routes, HTML views, durable jobs and a CLI your agent can inspect.">
+<meta property="og:image" content="https://bloodrain.dev/assets/rain-social.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rain, the agent-first web framework for Blood. A crimson drop hangs over rippling water.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<noscript>
+  <style>
+    .home .switch,.home .search{display:none}
+    .home .samples{display:block}
+    .home #shell[hidden]{display:block;visibility:visible;border-top:1px solid var(--line)}
+    .panel pre::before{display:block;color:var(--red);margin-bottom:1em}
+    #shell::before{content:"Terminal"}
+    #agent::before{content:"Agent prompt"}
+  </style>
+</noscript>
 <script defer src="site.js"></script>
 <script defer src="storm.js"></script>
 <!-- Privacy-friendly analytics by Plausible -->
@@ -18,51 +38,141 @@
   plausible.init()
 </script>
 </head>
-<body>
-<header><nav class="wrap" aria-label="Main">
-<a href="index.html" class="logo"><img alt="" src="mark.svg">Rain</a>
-<a href="docs.html">Docs</a><a href="docs.html#agents">Agents</a>
-<a href="https://github.com/abradburne/rain">GitHub <span>↗</span></a>
-<button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search docs</span><kbd>/</kbd></button>
-</nav></header>
-<main>
+<body class="home">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a href="index.html" class="logo" aria-current="page"><img alt="" src="mark.svg">Rain</a>
+    <a href="docs.html">Docs</a>
+    <a href="docs.html#agents">Agents</a>
+    <a class="example-link" href="#ember"><span>Meet</span> Ember</a>
+    <a href="https://github.com/abradburne/rain">GitHub <span class="icon outbound"></span></a>
+    <button class="search" aria-label="Search documentation" aria-keyshortcuts="/">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+      </svg>
+      <span>Search docs</span><kbd>/</kbd>
+    </button>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
 <section class="hero">
-<div class="wrap">
-<div id="art" aria-hidden="true"><canvas></canvas></div>
-<div class="intro">
-<div class="version"><i></i> v0.2.0 &nbsp;/&nbsp; Pre-alpha</div>
-<h1>Rain</h1>
-<p>The agent-first web<br>framework for <a href="https://blood-lang.org/">Blood</a>.</p>
-<div class="actions"><a class="primary" href="docs.html">Get started <span>→</span></a><a href="docs.html#agents">Agent guide <span>↗</span></a></div>
-</div>
-<button id="motion" aria-label="Pause animation" title="Pause animation" hidden>Ⅱ</button>
-</div>
+  <div class="wrap">
+    <div class="intro">
+      <div class="version"><i aria-hidden="true"></i> v0.0.1 <span>/</span> Pre-alpha</div>
+      <h1>Rain</h1>
+      <p>The agent-first web<br>framework for <a href="https://blood-lang.org/">Blood</a>.</p>
+      <div class="actions">
+        <a class="primary" href="docs.html">Get started <span class="icon arrow"></span></a>
+        <a href="docs.html#agents">Agent guide <span class="icon arrow"></span></a>
+      </div>
+      <div class="dare">Nobody’s run this in production yet.<br>You sure you want to be first?</div>
+    </div>
+    <div id="art">
+      <canvas aria-hidden="true"></canvas>
+      <img src="assets/rain.webp" width="2000" height="1000" alt="" fetchpriority="high">
+      <button type="button" id="splash" title="Make it rain" hidden><span>Make it rain</span></button>
+    </div>
+    <button id="motion" aria-label="Pause animation" title="Pause animation" hidden></button>
+  </div>
 </section>
-<section class="first wrap">
-<div><small>01 / Quickstart</small><h2>Make it rain.</h2>
-<p>Start with SQLite and one command-line tool. Build a web app with your agent or work directly in the terminal.</p>
-<a class="textlink" href="docs.html">Install the CLI <span>→</span></a></div>
-<div class="panel">
-<div class="switch"><button aria-pressed="true" data-target="agent">Agent</button><button aria-pressed="false" data-target="shell">Terminal</button></div>
-<pre id="agent"><code>Set up Rain from https://github.com/abradburne/rain and create a web app called studio. Read its AGENTS.md and Rain skill. Inspect the routes, run the tests and start the dev server.</code></pre>
-<pre id="shell" hidden><code># With Rain installed
-rain new studio
-cd studio
-rain web
-rain test --json
-rain dev</code></pre>
-</div>
+
+<section class="first wrap split" id="quickstart" aria-labelledby="start-title">
+  <div class="lead">
+    <small>01 <span>/</span> Quickstart</small>
+    <h2 id="start-title">Make it <em>rain.</em></h2>
+    <p>Give your agent a prompt or open a terminal. Rain sets up a local app with SQLite, accounts, HTML views and a typed browser client.</p>
+    <a class="textlink" href="docs.html">Install the CLI <span class="icon arrow"></span></a>
+  </div>
+  <div class="panel">
+    <div class="switch" role="group" aria-label="Quickstart method">
+      <button aria-pressed="true" aria-controls="agent" data-target="agent"><span class="icon bot"></span>Agent</button>
+      <button aria-pressed="false" aria-controls="shell" data-target="shell"><span class="icon terminal"></span>Terminal</button>
+    </div>
+    <div class="samples">
+      <pre id="agent"><code>Set up Rain from <span>https://github.com/abradburne/rain</span> and run <b>rain new studio</b>. In studio, run <b>rain web</b>.
+
+Read <b>AGENTS.md</b> and the Rain skill. Inspect the routes, run the tests and start the dev server.</code></pre>
+      <pre id="shell" hidden><span># With Rain installed</span>
+<code><b>rain</b> new studio
+<b>cd</b> studio
+<b>rain</b> web
+<b>rain</b> test --json
+<b>rain</b> dev</code></pre>
+    </div>
+  </div>
 </section>
-<section class="guides wrap"><small>02 / Field guide</small><h2>Inside the framework.</h2>
-<div class="features">
-<a href="docs.html#models"><b>Models &amp; migrations</b><span>Define relationships, preview SQL and load related records in batches.</span></a>
-<a href="docs.html#views"><b>HTML &amp; TypeScript</b><span>Compose templates in Blood or generate a client for React, Svelte or Vue.</span></a>
-<a href="docs.html#auth"><b>Sessions &amp; policies</b><span>Check identity, protect writes and choose who can see a resource.</span></a>
-<a href="docs.html#live"><b>Live updates</b><span>Use WebSockets to keep a conversation in sync after a commit.</span></a>
-<a href="docs.html#jobs"><b>Durable jobs</b><span>Queue work with a database write and recover failed attempts.</span></a>
-<a href="docs.html#files"><b>Storage &amp; search</b><span>Resume an upload, queue a thumbnail and search across authorized records.</span></a>
-</div>
+
+<section class="example" id="ember" aria-labelledby="ember-title">
+  <div class="wrap split">
+    <div class="lead">
+      <small>02 <span>/</span> Built with Rain</small>
+      <h2 id="ember-title">Meet <em>Ember.</em></h2>
+      <p>Look inside a chat app with private rooms, live messages and resumable uploads.</p>
+      <p>Follow a message from request to background job. Then see how Rain replays the request in an isolated database.</p>
+      <a class="textlink" href="https://github.com/abradburne/ember-rain">Explore Ember on GitHub <span class="icon outbound"></span></a>
+    </div>
+
+    <div class="demo">
+      <fieldset class="trace">
+        <legend class="sr-only">Sample message trace from Ember</legend>
+        <input type="radio" name="mode" id="explain" class="sr-only" checked>
+        <input type="radio" name="mode" id="replay" class="sr-only">
+        <div class="trace-header">
+          <span><span class="icon flame"></span> Ember</span>
+          <div class="modes">
+            <label for="explain">Explain</label>
+            <label for="replay">Replay</label>
+          </div>
+        </div>
+        <div class="trace-data" aria-live="polite" aria-atomic="true">
+          <div class="trace-cmd"><code>rain <span class="on-explain">explain</span><span class="on-replay">replay</span> 106560329732416-9</code></div>
+          <div class="request">
+            <strong>POST</strong> /messages
+            <span class="response">201</span>
+            <span class="on-explain">1.366 ms</span>
+            <span class="on-replay">Matched</span>
+          </div>
+          <div class="events on-explain">
+            <div><b>Checks</b><span>CsrfPassed · SignedIn · PolicyPassed</span></div>
+            <div><b>Route 18</b><span>Handler · Transaction · Committed</span></div>
+            <div><b>Job #1</b><span>chat / bump · completed</span></div>
+          </div>
+          <div class="events on-replay">
+            <div><b>Isolation</b><span>SQLite in memory · synthetic data</span></div>
+            <div><b>Status</b><span>201 original · 201 replay</span></div>
+            <div><b>Stages</b><span>All stages matched</span></div>
+          </div>
+        </div>
+      </fieldset>
+      <div class="caption">Example trace <a href="docs.html#debug">Debugging guide <span class="icon arrow"></span></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="guides wrap" aria-labelledby="guide-title">
+  <div class="guide-title">
+    <div><small>03 <span>/</span> Field guide</small><h2 id="guide-title">Inside Rain.</h2></div>
+    <a class="textlink" href="docs.html">Read the docs <span class="icon arrow"></span></a>
+  </div>
+  <div class="features">
+    <a href="docs.html#models"><span class="icon database"></span><b>Models &amp; migrations</b><span>Define relationships, preview SQL and load related records in batches.</span></a>
+    <a href="docs.html#views"><span class="icon code"></span><b>HTML &amp; TypeScript</b><span>Compose templates in Blood or generate a client for React, Svelte or Vue.</span></a>
+    <a href="docs.html#auth"><span class="icon shield"></span><b>Sessions &amp; policies</b><span>Check identity, protect writes and choose who can see a resource.</span></a>
+    <a href="docs.html#live"><span class="icon radio"></span><b>Live updates</b><span>Use WebSockets to keep a conversation in sync after a commit.</span></a>
+    <a href="docs.html#jobs"><span class="icon layers"></span><b>Durable jobs</b><span>Queue work with a database write and recover failed attempts.</span></a>
+    <a href="docs.html#files"><span class="icon drive"></span><b>Storage &amp; search</b><span>Resume an upload, queue a thumbnail and search across authorized records.</span></a>
+  </div>
 </section>
 </main>
-<footer><div class="wrap"><a href="index.html" class="logo"><img src="mark.svg" alt="">Rain</a><a href="llms.txt">llms.txt</a><a href="https://github.com/abradburne/rain">Source ↗</a><a href="https://blood-lang.org/">Blood ↗</a></div></footer>
-</body></html>
+<footer>
+  <div class="wrap">
+    <a href="index.html" class="logo"><img src="mark.svg" alt="">Rain</a>
+    <a href="docs.html">Docs</a>
+    <a href="llms.txt">llms.txt</a>
+    <a href="https://github.com/abradburne/rain">Source <span class="icon outbound"></span></a>
+    <a href="https://blood-lang.org/">Blood <span class="icon outbound"></span></a>
+  </div>
+</footer>
+</body>
+</html>

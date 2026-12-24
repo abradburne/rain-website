@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Documentation — Rain 0.2</title>
+<title>Documentation — Rain 0.0.1</title>
 <meta name="description" content="Build web apps in Blood with typed routes, server-rendered HTML, TypeScript clients, durable jobs and a CLI that agents can inspect.">
 <link rel="canonical" href="https://bloodrain.dev/docs">
 <meta property="og:url" content="https://bloodrain.dev/docs">
@@ -66,7 +66,7 @@ rain dev</code></pre>
 <p>Open <a href="http://127.0.0.1:3000">127.0.0.1:3000</a> and register a disposable account. Dev mode applies migrations, runs a local server and processes jobs in the same process. Press Control-C to stop it.</p>
 <p>Run <code>rain web</code> before editing <code>main.blood</code>. Open <code>views/home.rain</code>, change the greeting and run <code>rain views</code> to rebuild the templates. Restart <code>rain dev</code> to see your changes.</p>
 <h2>What’s safe to use?</h2>
-<p>Rain 0.2 is pre-alpha. Blood’s cryptography and TLS are unaudited. Use disposable data in isolated environments. Keep real credentials and sensitive workloads out of these experiments.</p>
+<p>Rain 0.0.1 is pre-alpha. Blood’s cryptography and TLS are unaudited. Use disposable data in isolated environments. Keep real credentials and sensitive workloads out of these experiments.</p>
 </article>
 <article id="agents">
 <h1>Agent workflow</h1>
@@ -244,7 +244,20 @@ blood lint access_tests.blood</code></pre>
 </article>
 <article id="debug">
 <h1>Debugging</h1>
-<p>Start with the failing request. Match its X-Request-ID response header to <code>request_id</code> in the server’s JSON logs on stderr.</p>
+<p>Start with the failing request. Copy its <code>X-Request-ID</code> response header, read <code>RainError.requestId</code> in the TypeScript client or find <code>request_id</code> in the server log.</p>
+<h2>Which check blocked the request?</h2>
+<pre><code>rain doctor
+rain watch --once --errors</code></pre>
+<p>Doctor checks generated files, the database, session settings and worker health. Read its suggested next step when it exits nonzero. Watch prints one JSON event per line. Without <code>--once</code> it follows new events. Add <code>--after N</code> to resume after a sequence or <code>--route N</code> to focus on a route.</p>
+<p>Set <code>id</code> to the request ID you found. A 403 with <code>CsrfDenied</code> failed before the handler. For <code>PolicyDenied</code>, inspect <code>web_allowed</code> in <code>web_app.blood</code>.</p>
+<pre><code>rain explain "$id"
+rain watch --trace "$id" --once
+rain replay "$id"</code></pre>
+<p>Explain shows the route, source, cumulative timings and linked jobs. In <a href="https://github.com/abradburne/ember-rain">Ember</a>, a message can commit before its chat job completes. Check the attempt history before sending it again.</p>
+<h2>Turn a trace into a test</h2>
+<pre><code>rain replay "$id" --test &gt; regression_tests.blood &amp;&amp; blood test regression_tests.blood</code></pre>
+<p>Choose a new filename. Replay uses current code, a synthetic request and a fresh in-memory SQLite database. Edit <code>debug.blood</code> to seed a scenario. Exit 0 means the status and decisions matched, 2 means they differed and 1 signals an error or unsupported request. Add assertions for the response and database changes you care about. Keep external services out of test handlers.</p>
+<p>Development records a rolling journal of roughly 2,048 events. Production defaults to off. Set <code>RAIN_TRACE=1</code> on the server and workers to enable it or <code>RAIN_TRACE=0</code> to disable future recording. The journal omits headers, raw paths, bodies and job arguments. Protect the remaining activity data. See the <a href="https://github.com/abradburne/rain/blob/main/DEBUGGING.md">debugging guide</a> for limits.</p>
 <h2>Is the app ready?</h2>
 <pre><code>rain status
 rain ready
