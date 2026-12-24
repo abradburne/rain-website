@@ -9,6 +9,19 @@
 <meta property="og:url" content="https://bloodrain.dev/docs">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#09090b">
+<link rel="stylesheet" href="docs.css">
+<noscript>
+  <style>
+    .docs .search,.docs #topics,.docs .jump{display:none}
+    @media(max-width:760px){
+      .manual #chapters{display:flex;flex-wrap:wrap;position:static;max-height:none;padding:12px 0 16px;gap:0 14px}
+      #chapters .group{display:none}
+      .manual #chapters a{width:auto;padding:4px 0;font-size:12px}
+      .docs article{scroll-margin-top:60px}
+    }
+  </style>
+</noscript>
 <script defer src="site.js"></script>
 <!-- Privacy-friendly analytics by Plausible -->
 <script async src="https://plausible.io/js/pa-hauFXtY35jaXEV68YoDoE.js"></script>
@@ -18,12 +31,19 @@
 </script>
 </head>
 <body class="docs">
-<header><nav class="wrap" aria-label="Main">
-<a href="index.html" class="logo"><img alt="" src="mark.svg">Rain</a>
-<a href="docs.html">Docs</a><a href="docs.html#agents">Agents</a>
-<a href="https://github.com/abradburne/rain">GitHub <span>↗</span></a>
-<button class="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Search docs</span><kbd>/</kbd></button>
-</nav></header>
+<a class="jump" href="#start">Skip to guide</a>
+<header>
+  <nav class="wrap" aria-label="Main">
+    <a href="index.html" class="logo" aria-label="Rain home"><svg viewBox="0 0 296 64" aria-hidden="true" fill="currentColor">
+<g transform="translate(16 0) skewX(-13)"><path d="M0 0H15V42H0zM21 0H36V53H21zM42 0H57V64H42z"/>
+<path fill-rule="evenodd" d="M74 0H112L121 9V30L113 37L123 64H105L96 40H91V64H74ZM91 14V27H104V14ZM127 64L139 0H168L179 64H161L160 52H146L144 64ZM148 39H158L154 13H152ZM185 0H203V64H185ZM211 0H228L244 32V0H260V64H243L227 31V64H211Z"/></g></svg></a>
+    <span class="version">v0.0.1</span>
+    <a class="docs-link" aria-current="page" href="docs.html">Docs</a>
+    <a href="docs.html#agents">Agent guide</a>
+    <a class="source" href="https://github.com/abradburne/rain">GitHub ↗</a>
+    <button class="search" aria-label="Search documentation" aria-keyshortcuts="/">Search [ / ]</button>
+  </nav>
+</header>
 <main class="manual wrap">
 <button id="topics" aria-expanded="false" aria-controls="chapters">Browse the guides</button>
 <aside id="chapters" aria-label="Guides">
@@ -43,7 +63,7 @@
 <a href="#debug">Debugging</a>
 <a href="#release">Deployment</a>
 </aside>
-<div>
+<div class="pages">
 <article id="start">
 <h1>Get started</h1>
 <p>Build a local web app with accounts, HTML views, a typed browser client and a SQLite database. The only tools you need are Git and Blood.</p>
@@ -146,7 +166,7 @@ let creators = preload_tasks_creator_id(tasks)?</code></pre>
   &lt;h2&gt;{@title}&lt;/h2&gt;
   {+body}
 &lt;/section&gt;</code></pre>
-<p>The text binding escapes a string. The slot accepts a compiled Markup value, such as <code>view_card("Account",view_logout(csrf))</code>. Keep untrusted text out of raw Markup. Bindings in tags, scripts and styles are rejected.</p>
+<p>The text binding escapes a string. The slot accepts a compiled Markup value, such as <code>view_card(view_logout(csrf),"Account")</code>. Rain sorts parameters by binding name, so moving the slot in the template preserves the call signature. Keep untrusted text out of raw Markup. Bindings in tags, scripts and styles are rejected.</p>
 <pre><code>rain views
 rain views --check
 rain client --check
@@ -162,8 +182,14 @@ blood check</code></pre>
 <ol><li>Fetch <code>GET /auth/csrf</code> and keep the cookies. Include the token in <code>X-CSRF-Token</code> and preserve the origin on writes. The generated browser client handles this.</li>
 <li>Register or sign in at <code>/auth/register</code> or <code>/auth/login</code> with a name and a 12–256 byte test password. Confirm the account through <code>/auth/me</code>.</li>
 <li>Check authorization in <code>web_allowed</code>. In <code>web_action</code>, derive ownership from the session. Recheck membership inside sensitive write transactions.</li></ol>
+<h2>Choose who can join</h2>
+<p>Development defaults to open registration. Production requires an explicit <code>RAIN_REGISTRATION</code> setting. Use <code>closed</code> to allow existing accounts only, <code>invite</code> for one-time invitations or <code>open</code> to let anyone join. In Ember, every new account can read the history of open rooms.</p>
+<pre><code>RAIN_REGISTRATION=invite rain serve</code></pre>
+<p>In a separate trusted terminal, run <code>rain access invite</code>. The JSON response contains a secret that expires in 24 hours. Keep it out of logs, prompts and URLs. Enter it in the registration form or pass <code>invitation</code> in the registration JSON. Rain consumes it in the same transaction as account creation.</p>
+<h2>Respond to lost access</h2>
+<p>Use the local operator CLI with the correct database. <code>rain access revoke ID</code> ends all sessions for that account. <code>rain access suspend ID</code> also prevents sign-in. <code>rain access resume ID</code> allows a new sign-in and keeps old sessions invalid. After restoring a backup, keep traffic blocked, review account state, rotate the cookie key if used and run <code>rain access reset --all</code> to invalidate all restored sessions and invitations.</p>
 <h2>Choose a session store</h2>
-<p>Database sessions work by default. The encrypted cookie option uses <code>RAIN_SESSION_STORE=cookie</code> and <code>RAIN_SESSION_KEY</code> set to 32 random bytes encoded as 64 hex characters. Supply it privately. Both modes use HttpOnly, SameSite=Strict cookies with an eight-hour lifetime. Keep tokens and keys out of logs.</p>
+<p>Database sessions are the default. For encrypted cookies, set <code>RAIN_SESSION_STORE=cookie</code> and inject 32 random bytes encoded as 64 hex characters through <code>RAIN_SESSION_KEY</code>. Both modes check a database record for revocation and inactivity. They expire after eight hours or 30 minutes idle, with activity recorded at most once a minute. Socket polling alone does not extend access. Existing sockets recheck at delivery and within five seconds while idle.</p>
 </article>
 <article id="live">
 <h1>WebSockets</h1>
@@ -175,6 +201,9 @@ url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
 const socket = new WebSocket(url)
 socket.onmessage = () =&gt; refreshAuthorizedState()</code></pre>
 <p>Provide your own refresh function and reconnect after disconnects. Events may coalesce. Recheck permissions when fetching over HTTP and when changing a conversation’s audience.</p>
+<h2>Load activity in batches</h2>
+<p>Use <code>preload_activity</code> for the topics an account can read, then <code>loaded_activity</code> for individual summaries. Batch recipients with <code>record_activity_batch</code> inside the message transaction. Ember updates the directory order before publishing and derives the alert list from the same response.</p>
+<p>To jump to an older search match, call <code>api.room_messages(roomId, { direction: "around", id: messageId })</code>. Ember checks membership and returns up to 100 messages. Use <code>before</code> or <code>after</code> with the first or last ID to page through history. Viewing history leaves unread markers alone.</p>
 <h2>Track unread events</h2>
 <p>Call <code>record_activity</code> inside the message transaction, using increasing event IDs per topic. Read <code>activity</code> on connection and updates. Use <code>read_through</code> when the recipient catches up. See the <a href="https://github.com/abradburne/rain#activity-and-notification-delivery">activity guide</a>.</p>
 </article>
@@ -205,6 +234,7 @@ rain jobs status</code></pre>
 </article>
 <article id="files">
 <h1>Storage &amp; search</h1>
+<p>Multipart transfers reuse one CSRF token per upload. Pass the supplied input and Blob objects directly to generated API calls. Every write still checks CSRF. If the session changes, sign in and start a fresh resume attempt. Use <code>rain storage explain</code> to see cleanup counts by driver before pruning.</p>
 <p>Files can live in your application database or a private S3-compatible bucket. Development uses the database automatically.</p>
 <pre><code>rain content
 rain storage
@@ -253,16 +283,18 @@ rain watch --once --errors</code></pre>
 <pre><code>rain explain "$id"
 rain watch --trace "$id" --once
 rain replay "$id"</code></pre>
-<p>Explain shows the route, source, cumulative timings and linked jobs. In <a href="https://github.com/abradburne/ember-rain">Ember</a>, a message can commit before its chat job completes. Check the attempt history before sending it again.</p>
+<p>Explain shows the route, source, cumulative timings, SQL provider, statement count and linked jobs. The count covers the handler and its middleware. A value of −1 means it was unavailable. In <a href="https://github.com/abradburne/ember-rain">Ember</a>, a message can commit before its chat job completes. Check the attempt history before sending it again.</p>
 <h2>Turn a trace into a test</h2>
-<pre><code>rain replay "$id" --test &gt; regression_tests.blood &amp;&amp; blood test regression_tests.blood</code></pre>
-<p>Choose a new filename. Replay uses current code, a synthetic request and a fresh in-memory SQLite database. Edit <code>debug.blood</code> to seed a scenario. Exit 0 means the status and decisions matched, 2 means they differed and 1 signals an error or unsupported request. Add assertions for the response and database changes you care about. Keep external services out of test handlers.</p>
+<pre><code>rain replay "$id" --test regression_tests.blood &amp;&amp; blood test regression_tests.blood</code></pre>
+<p>Choose a new local name ending in <code>_tests.blood</code>. Rain checks the trace before writing. Replay uses current code, a synthetic request and a fresh in-memory SQLite database. Edit <code>debug.blood</code> to seed a scenario. Exit 0 means the status and decisions matched, 2 means they differed and 1 signals an error or unsupported request. Add assertions for the response and database changes you care about. Keep external services out of test handlers.</p>
 <p>Development records a rolling journal of roughly 2,048 events. Production defaults to off. Set <code>RAIN_TRACE=1</code> on the server and workers to enable it or <code>RAIN_TRACE=0</code> to disable future recording. The journal omits headers, raw paths, bodies and job arguments. Protect the remaining activity data. See the <a href="https://github.com/abradburne/rain/blob/main/DEBUGGING.md">debugging guide</a> for limits.</p>
+<h2>Spot missed events</h2>
+<p>Compare the <code>oldest</code> and <code>newest</code> sequence numbers in doctor output with the last saved cursor. If <code>watch --after</code> emits <code>journal.gap</code>, earlier events are unavailable. Refresh the current application state before resuming.</p>
 <h2>Is the app ready?</h2>
 <pre><code>rain status
 rain ready
 rain metrics</code></pre>
-<p>Check <code>/_rain/live</code> for a responsive web loop and <code>/_rain/ready</code> for database and migration checks. A ready server can still have a stalled queue.</p>
+<p>Check <code>/_rain/live</code> for a responsive web loop and <code>/_rain/ready</code> for database and migration checks. Compare both model migrations and <code>runtime.pending</code> in <code>rain status</code>. A runtime upgrade can require <code>rain migrate</code> when model changes are zero. Back up the database and files first. Readiness checks both layers. A ready server can still have a stalled queue.</p>
 <h2>Is a thumbnail stuck?</h2>
 <pre><code>rain storage explain
 rain jobs health images
@@ -290,8 +322,24 @@ rain release</code></pre>
 <pre><code>./rain-app status
 ./rain-app migrate
 ./rain-app ready</code></pre>
-<p>Supervise <code>./rain-app serve</code> and <code>./rain-app jobs worker</code> separately. Use one web process because WebSocket subscriptions live in memory. Follow the <a href="https://github.com/abradburne/rain/blob/main/OPERATIONS.md">operations guide</a> for proxy configuration, storage cleanup and rollback.</p>
+<p>Set <code>RAIN_REGISTRATION</code> explicitly. Declare the queues a deployment needs with <code>RAIN_QUEUES</code>, for example <code>chat,images,maintenance</code> in Ember. Production doctor checks scheduled queues even without pending jobs. Inspect <code>workers.missing</code> and <code>workers.stale_ticks</code>. Supervise <code>./rain-app serve</code> and <code>./rain-app jobs worker</code> separately. Use one web process because WebSocket subscriptions live in memory. Follow the <a href="https://github.com/abradburne/rain/blob/main/OPERATIONS.md">operations guide</a> for proxy configuration, storage cleanup and rollback.</p>
 </article>
-</div></main>
-<footer><div class="wrap"><a href="index.html" class="logo"><img src="mark.svg" alt="">Rain</a><a href="llms.txt">llms.txt</a><a href="https://github.com/abradburne/rain">Source ↗</a><a href="https://blood-lang.org/">Blood ↗</a></div></footer>
+</div>
+<div class="rail">
+  <div class="city" aria-hidden="true"></div>
+  <div class="contents" hidden>
+    <div class="group">On this page</div>
+    <div id="sections" role="navigation" aria-label="On this page"></div>
+  </div>
+</div>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="index.html">Rain</a>
+    <a href="llms.txt">llms.txt</a>
+    <a href="https://github.com/abradburne/rain">Source ↗</a>
+    <a href="https://github.com/abradburne/ember-rain">Ember ↗</a>
+    <a href="https://blood-lang.org/">Blood ↗</a>
+  </div>
+</footer>
 </body></html>

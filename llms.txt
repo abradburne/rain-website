@@ -25,3 +25,9 @@ The public API lives in web.json. Enforce session and membership checks in web_a
 Run rain doctor and rain watch --once --errors. Use X-Request-ID with rain explain ID and rain watch --trace ID --once. Run rain replay ID to compare synthetic status and decisions in memory. Exit 2 means a difference. Export a Blood case with rain replay ID --test. Configure synthetic fixtures in debug.blood. Production recording is opt-in with RAIN_TRACE=1.
 
 For storage and queue diagnostics use rain storage explain, rain jobs status, rain ready and rain metrics. Keep session keys, request bodies, upload headers, signed URLs and database credentials private.
+
+## Access and operational checks
+
+Use rain status to inspect model and runtime state separately. Back up the selected database and objects before rain migrate. Read rain doctor for missing workers, schedule ticks and journal bounds. Production requires explicit RAIN_REGISTRATION=open, invite or closed. Use RAIN_QUEUES to declare required queues. Never capture rain access invite output in agent logs. Run rain explain ID for SQL statement counts. Export a case to a new file with rain replay ID --test example_tests.blood.
+
+Rain sorts view parameters by binding name. Review generated signatures after upgrading. For paged room history use api.room_messages(roomId, { direction: "around", id: messageId }) or before and after with a message in that room.

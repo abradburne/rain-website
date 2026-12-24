@@ -22,30 +22,108 @@ for(const block of all('.panel, article pre')){
 }
 const topics=one('#topics')
 if(topics){
-  const chapters=all('aside a')
+  const sidebar=one('#chapters')
+  const chapters=all('a',sidebar)
+  const articles=all('.pages article')
+  const sections=one('#sections')
+  const skip=one('.jump')
+  for(const button of all('article .copy'))button.setAttribute('aria-live','polite')
+  // Preserve exact command text for copying, including literal newlines.
+  const shell=/^(?:rain|blood|git|curl|cd|mkdir|export|[.]\/rain-app)(?=\s)|^base=/
+  for(const sample of all('article pre code')){
+    const lines=sample.textContent.split('\n')
+    if(sample.childElementCount||!lines.every(line=>shell.test(line)))continue
+    const fragment=document.createDocumentFragment()
+    lines.forEach((text,index)=>{
+      if(index)fragment.append('\n')
+      const line=document.createElement('span')
+      const command=document.createElement('span')
+      line.className='invocation'
+      command.textContent=text.match(shell)[0]
+      line.append(command,text.slice(command.textContent.length))
+      fragment.append(line)
+    })
+    sample.replaceChildren(fragment)
+  }
+  let headings=[], buttons=[], current
   function toggle(open){
-    one('aside').classList.toggle('open',open)
+    sidebar.classList.toggle('open',open)
     topics.setAttribute('aria-expanded',String(open))
   }
-  function sync(){
-    const id=location.hash||'#start'
-    for(const a of chapters)a.classList.toggle('active',a.hash===id)
-    const active=one('article:target')||one('article')
-    document.title=one('h1',active).textContent+' — Rain 0.0.1'
+  function jump(target){
     toggle(false)
+    target.tabIndex=-1
+    target.focus({preventScroll:true})
+    target.scrollIntoView({block:'start'})
+  }
+  function highlight(){
+    if(!buttons.length||!sections.offsetWidth||!current.offsetWidth)return
+    let selected=0
+    for(let i=0;i<headings.length;i++){
+      if(headings[i].getBoundingClientRect().top>145)break
+      selected=i
+    }
+    if(scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-1){
+      const focused=headings.indexOf(document.activeElement)
+      selected=focused<0?buttons.length-1:focused
+    }
+    buttons.forEach((button,i)=>{
+      if(i===selected)button.setAttribute('aria-current','location')
+      else button.removeAttribute('aria-current')
+    })
+  }
+  function sync(event){
+    // The browser may apply :target after deferred scripts run.
+    current=articles.find(page=>location.hash==='#'+page.id)||articles[0]
+    const title=one('h1',current)
+    document.title=title.textContent+' — Rain 0.0.1'
+    for(const link of chapters){
+      const active=link.hash==='#'+current.id
+      link.classList.toggle('active',active)
+      if(active)link.setAttribute('aria-current','page')
+      else link.removeAttribute('aria-current')
+    }
+    headings=all('h2',current)
+    buttons=headings.map(heading=>{
+      const button=document.createElement('button')
+      button.textContent=heading.textContent
+      button.onclick=()=>{jump(heading);highlight()}
+      return button
+    })
+    sections.replaceChildren(...buttons)
+    sections.parentElement.hidden=!buttons.length
+    toggle(false)
+    if(event){
+      title.tabIndex=-1
+      title.focus({preventScroll:true})
+    }
     window.scrollTo(0,0)
+    requestAnimationFrame(highlight)
   }
   chapters.forEach((link,i)=>{
+    link.onclick=()=>{
+      toggle(false)
+      if(link.hash===location.hash)jump(one('h1',current))
+    }
     const next=chapters[i+1]
     if(!next)return
     const a=next.cloneNode(true)
     a.className='next'
     a.textContent='Next → '+a.textContent
     one(link.hash).append(a)
-    link.onclick=()=>toggle(false)
   })
-  topics.onclick=()=>toggle(!one('aside').classList.contains('open'))
+  topics.onclick=()=>toggle(!sidebar.classList.contains('open'))
+  sidebar.onkeydown=topics.onkeydown=event=>{
+    if(event.key==='Escape'&&sidebar.classList.contains('open')){
+      toggle(false)
+      topics.focus()
+    }
+  }
+  skip.onclick=event=>{event.preventDefault();jump(one('h1',current))}
   addEventListener('hashchange',sync)
+  addEventListener('scroll',highlight,{passive:true})
+  addEventListener('resize',highlight)
+  addEventListener('load',highlight)
   sync()
 }
 const palette=document.createElement('dialog')
