@@ -195,8 +195,8 @@ const key = newWriteKey()
 const draft = { room_id: 7, body: 'Meet at noon?' }
 const send = () =&gt; api.create_messages(draft, key)
 await send()</code></pre>
-<p>If delivery is uncertain, call the same <code>send()</code> again within 24 hours under the same account. Keep the original <code>WriteKey</code> object in memory. It pins the CSRF token on first use and cannot be restored from JSON. Use a fresh key for a new message. A replay returns 201 with <code>Idempotency-Replayed: true</code>. A different room or trimmed body under that key returns 409 if you still have access. Check the conversation before doing anything else. Keep keys out of logs and URLs.</p>
-<p>To add this to your app, declare the optional <code>Idempotency-Key</code> header, run <code>rain views</code> and call <code>write_once</code> inside an authorized transaction. Native forms can use <code>write_field()?</code> alongside CSRF. <code>Rain.submit</code> sends both fields as headers and rotates the hidden key after success. Schedule <code>prune_writes</code> to remove expired receipts. Read the <a href="https://github.com/abradburne/rain/blob/main/WRITES.md">implementation guide</a> for the contract, transaction and replay checks.</p>
+<p>If delivery is uncertain, repeat <code>send()</code> with the original in-memory <code>WriteKey</code> and unchanged input within 24 hours. The first call pins CSRF. A replay returns 201 with <code>Idempotency-Replayed: true</code>. On 409 check the conversation before composing again. Keep keys out of JSON, logs and URLs.</p>
+<p>Declare the optional <code>Idempotency-Key</code> header, run <code>rain views</code> and call <code>write_once</code> inside the authorized transaction. Unkeyed posts skip receipt handling and can create duplicates. For forms, add <code>write_field()?</code> beside CSRF. <code>Rain.submit</code> rotates the hidden key after success. See the <a href="https://github.com/abradburne/rain/blob/main/WRITES.md">implementation guide</a> for callbacks and cleanup.</p>
 </article>
 <article id="auth">
 <h1>Sessions &amp; policies</h1>
