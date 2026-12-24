@@ -149,9 +149,9 @@ function search(){
     help:'agents',routes:'agents',verify:'agents',access:'auth',generate:'models',
     client:'views',views:'views',deploy:'release',release:'release'
   }[words[0]]
-  if(!matches.length && command && words.length>1){
+  if(command && words.length>1 && (!matches.length || /^rain\s/i.test(input.value.trim()))){
     const fallback=guides.find(g=>g[0]===command)
-    if(fallback)matches.push(fallback)
+    if(fallback && !matches.includes(fallback))matches.push(fallback)
   }
   const rank=g=>g[0]===command?2:Number(g[1].toLowerCase().includes(words[0]))
   matches.sort((a,b)=>rank(b)-rank(a))
@@ -207,7 +207,7 @@ const guides=[
     "models",
     "Models & migrations",
     "A model declaration generates bound queries, HTTP handlers, tests and a forward migration.",
-    "generate plan status migrate ORM query preload foreign keys validate Draft filter select subquery pagination scoped keyset benchmark"
+    "generate index unique lookup non-unique indexes plan status migrate ORM query preload foreign keys validate Draft filter select subquery pagination scoped keyset benchmark"
   ],
   [
     "views",
@@ -243,7 +243,7 @@ const guides=[
     "test",
     "Testing",
     "Rain’s generated HTTP tests exercise the router using isolated in-memory SQLite.",
-    "WebTests logout as_user HTTP policy tests lint checks brief -k filter test --json rerun_argv"
+    "WebTests logout as_user HTTP policy tests lint checks brief -k filter test list names next_offset --json rerun_argv"
   ],
   [
     "debug",
