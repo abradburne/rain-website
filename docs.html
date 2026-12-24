@@ -333,7 +333,7 @@ rain release</code></pre>
 <h2>Keep slow transfers off the chat server</h2>
 <p>Ember calls <code>still_authorized(user, req)</code> after reading a stored file and before publishing a staged upload. It also checks membership inside the write transaction. The extra session checks do not extend idle time.</p>
 <p><a href="https://github.com/abradburne/ember-rain/blob/main/BENCHMARKS.md">Run the Ember HTTP benchmarks</a> to compare signed-in HTML, JSON, attachment reads and writes on SQLite and PostgreSQL. Each run reports throughput, latency percentiles and errors as JSON.</p>
-<p>Local development needs no configuration. For a release, mark upload and download operations in <code>web.json</code> with <code>"x-rain-transfer": true</code>, regenerate views and run <code>rain deploy</code>. Review <code>deploy/Caddyfile.transfers</code> and the <code>rain-transfer@.service</code> template. Start transfer instances on 3101 and 3102 before switching the proxy.</p>
+<p>Local development needs no configuration. For a release, mark upload and download operations in <code>web.json</code> with <code>"x-rain-transfer": true</code>, regenerate views and run <code>rain deploy</code>. Review <code>deploy/Caddyfile.transfers</code> and the <code>rain-transfer&#64;.service</code> template. Start transfer instances on 3101 and 3102 before switching the proxy.</p>
 <p>The proxy allows four active transfers per instance. A busy pool can return 503. Resume from the confirmed offset. Each transfer process has an HTTP connection limit of eight. Downloads still buffer complete verified files, so measure memory before raising <code>RAIN_HTTP_LIMIT</code>.</p>
 </article>
 </div>
