@@ -22,7 +22,7 @@
     }
   </style>
 </noscript>
-<script defer src="site.js?v=a3593f687b69"></script>
+<script defer src="site.js?v=374d14adea9a"></script>
 <!-- Privacy-friendly analytics by Plausible -->
 <script async src="https://plausible.io/js/pa-hauFXtY35jaXEV68YoDoE.js"></script>
 <script>
@@ -90,26 +90,30 @@ rain dev</code></pre>
 </article>
 <article id="agents">
 <h1>Agent workflow</h1>
-<p>An agent can discover the app, preview a change and verify the result through the same CLI you use. Start by reading the generated <code>AGENTS.md</code> and <code>.agents/skills/rain/SKILL.md</code>.</p>
+<p>Start with one question. Which fields can a client send when posting a message? In <a href="https://github.com/abradburne/ember-rain">Ember</a> the database row contains the author and timestamp. Only the server chooses those values.</p>
+<h2>Find the public operation</h2>
+<pre><code>rain context
+rain context find message
+rain context model Message
+rain context route create_messages</code></pre>
+<p>These read-only commands show edit points, relationship helpers and the client signature. Compare <code>room_id</code> and <code>body</code> with the model fields. Check the actual policy in <code>web_app.blood</code>. Use <code>rain inspect</code> for the complete model inventory and <code>rain routes</code> for full OpenAPI.</p>
+<p>Use <code>rain help context</code> for syntax. Model and operation selectors require exact names. Search ignores case. Listings return up to 32 items. Append the numeric <code>next_offset</code> to the same command for another page.</p>
 <h2>Give your agent a bounded task</h2>
-<pre><code>Read the Rain skill in this app.
-Inspect the current schema and public routes.
+<pre><code>Read AGENTS.md and the relevant Rain skill section.
 Preview a Note model with a body:string field.
-Show the SQL and routes it would generate.
-Leave my files and database unchanged.</code></pre>
-<h2>Inspect before changing anything</h2>
-<pre><code>rain help
-rain inspect
-rain routes
-rain generate model Note body:string --dry-run</code></pre>
-<p>Compare the internal model inventory from <code>inspect</code> with the public OpenAPI contract from <code>routes</code>. The presence of a generated model does not grant browser access. In a web app review <code>web.json</code> and <code>web_app.blood</code> together.</p>
+Show the SQL and explain any public client changes.
+Leave files and the database unchanged.</code></pre>
+<pre><code>rain generate model Note body:string --dry-run --brief
+rain verify --plan</code></pre>
+<p>In a plain CRUD app check <code>client_comparison.ok</code> for signature changes even when the preview succeeds. Drop <code>--brief</code> for the proposed full contract. In a web app, previews return <code>contract</code> set to null. Public endpoints are declared separately in <code>web.json</code>.</p>
 <h2>Apply and verify</h2>
 <pre><code>rain generate model Note body:string
+rain test --brief
+rain verify
 rain plan
-rain status
-rain test --json
-blood check</code></pre>
-<p>Check each exit code before parsing JSON. Review the SQL, back up the selected database and run <code>rain migrate</code> once you are ready to apply it. Commit generated files and <code>package.lock</code> alongside your source. For a compact machine-readable starting point, use <a href="llms.txt">llms.txt</a>.</p>
+rain status</code></pre>
+<p>Run tests only in trusted projects. Check exit codes, review SQL, back up the selected database and run <code>rain migrate</code> when ready. Commit generated files and <code>package.lock</code> alongside your source.</p>
+<p>One Ember task used 733 output tokens with focused reports compared with 33,852 for full inventories and test output. See the <a href="https://github.com/abradburne/rain/blob/main/AGENT_WORKFLOWS.md">measured workflow and failure codes</a> or start with <a href="llms.txt">llms.txt</a>.</p>
 </article>
 <article id="api">
 <h1>Your first API</h1>
@@ -187,9 +191,18 @@ blood check</code></pre>
 <pre><code>RAIN_REGISTRATION=invite rain serve</code></pre>
 <p>In a separate trusted terminal, run <code>rain access invite</code>. The JSON response contains a secret that expires in 24 hours. Keep it out of logs, prompts and URLs. Enter it in the registration form or pass <code>invitation</code> in the registration JSON. Rain consumes it in the same transaction as account creation.</p>
 <h2>Respond to lost access</h2>
-<p>Use the local operator CLI with the correct database. <code>rain access revoke ID</code> ends all sessions for that account. <code>rain access suspend ID</code> also prevents sign-in. <code>rain access resume ID</code> allows a new sign-in and keeps old sessions invalid. After restoring a backup, keep traffic blocked, review account state, rotate the cookie key if used and run <code>rain access reset --all</code> to invalidate all restored sessions and invitations.</p>
+<p>Use the local operator CLI with the correct database. <code>rain access revoke ID</code> ends all sessions for that account. <code>rain access suspend ID</code> also prevents sign-in. <code>rain access resume ID</code> allows a new sign-in and keeps old sessions invalid. After restoring a backup, keep traffic blocked, review account state, rotate the cookie key if used and run <code>rain access reset --all</code> to invalidate all restored sessions, invitations and recovery codes.</p>
+<h2>Help someone reset a password</h2>
+<p>Check <code>rain status</code> for runtime 3. Follow the <a href="https://github.com/abradburne/rain/blob/main/OPERATIONS.md#upgrade-to-runtime-3">upgrade guide</a> before migrating an existing app.</p>
+<ol><li>Verify the person’s identity and numeric account ID. Run <code>rain access recover ID</code> in a private terminal. Deliver the one-time <code>recovery_code</code> securely. Keep it out of logs, URLs, tickets and agent prompts.</li>
+<li>While signed out, the user chooses <strong>Use a recovery code</strong> and enters their name, the code and a new password. The code expires after 15 minutes. A replacement invalidates the previous code.</li>
+<li>Rain consumes the code and revokes every session for that account in one transaction. Sign in again. If delivery failed, <code>rain access revoke ID</code> cancels the code and all sessions.</li></ol>
+<p>For a browser client, call <code>api.recoverPassword({ name, code, password })</code>. The generated client posts to <code>/auth/recover</code> with CSRF protection. Success returns HTTP 204. Use a fresh token for the next sign-in. Recovery is excluded from replay and test export.</p>
 <h2>Choose a session store</h2>
 <p>Database sessions are the default. For encrypted cookies, set <code>RAIN_SESSION_STORE=cookie</code> and inject 32 random bytes encoded as 64 hex characters through <code>RAIN_SESSION_KEY</code>. Both modes check a database record for revocation and inactivity. They expire after eight hours or 30 minutes idle, with activity recorded at most once a minute. Socket polling alone does not extend access. Existing sockets recheck at delivery and within five seconds while idle.</p>
+<p>Production uses Secure, HttpOnly, SameSite=Strict cookies named <code>__Host-rain_session</code> and <code>__Host-rain_csrf</code>. Local HTTP development uses <code>rain_session</code> and <code>rain_csrf</code>. Keep the browser cookie jar and use a single CSRF header or hidden form field.</p>
+<h2>Load browser scripts</h2>
+<p>HTML responses include a Content-Security-Policy. Rain allows same-origin scripts and hashes literal script bodies from trusted templates and the browser helper. Run <code>rain views</code> after editing scripts. Use <code>addEventListener</code> instead of inline event attributes. Review the browser console when testing a custom policy from <code>web_after</code>.</p>
 </article>
 <article id="live">
 <h1>WebSockets</h1>
@@ -257,6 +270,10 @@ rain jobs list images</code></pre>
 <article id="test">
 <h1>Testing</h1>
 <p>Rain’s generated HTTP tests exercise the router using isolated in-memory SQLite. Test the web policy separately because raw model tests bypass it.</p>
+<h2>Focus a failing test</h2>
+<pre><code>rain test --brief -k logout
+rain test --json -k logout</code></pre>
+<p>The brief result includes picked, cached and failed counts. An unmatched filter exits nonzero. On failure, inspect up to five issue names and source locations. Pass <code>rerun_argv</code> directly to a process API when present. Full diagnostics can include test data. Keep those private. Run <code>rain verify</code> without paths before handing off the change.</p>
 <h2>Verify logout in a web app</h2>
 <p>Create <code>access_tests.blood</code> alongside the generated runtime.</p>
 <pre><code>namespace app

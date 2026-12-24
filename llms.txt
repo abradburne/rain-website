@@ -22,9 +22,11 @@ Preview checks with rain verify --plan. Run rain verify in a trusted checkout fo
 
 Build the CLI with blood build -o "$HOME/.local/bin/rain" in the Rain checkout. Put that directory on PATH. Create projects outside the checkout with rain new studio and cd studio. Run rain web before customizing main.blood. Run rain dev for an isolated local web app with SQLite and inline job processing.
 
-Read the generated AGENTS.md and .agents/skills/rain/SKILL.md before editing an app. Run rain help, rain inspect, rain routes and rain content for JSON discovery. Use rain generate model Note body:string --dry-run to preview SQL and API changes. Inspect rain plan and rain status before applying migrations. Back up data before running rain migrate.
+Read AGENTS.md and the relevant Rain skill section. Use rain context for a compact inventory, rain context find TEXT to search models and public paths, rain context model NAME for relationships and rain context route OPERATION_ID for client types. Pass next_offset for another page. Use rain help COMMAND for syntax. Expand to rain inspect or rain routes only when needed.
 
-The public API lives in web.json. Enforce session and membership checks in web_app.blood. Keep user data out of raw Markup. Use rain views to generate bindings, then rain views --check, rain client --check, rain test --json and blood check. Check exit codes before reading output.
+Preview with rain generate model Note body:string --dry-run --brief. Check client_comparison.ok for CRUD impact. In web apps the public contract lives separately in web.json. Remove both preview flags to write. Review rain plan and rain status before migrating a backup-tested database.
+
+Enforce session and membership checks in web_app.blood. Keep user data out of raw Markup. Use rain views after contract or template changes. Run rain test --brief -k TEXT in a trusted checkout. Check exit codes. Use rerun_argv as literal arguments for full details. Full diagnostics can include private test data. See [agent workflows](https://github.com/abradburne/rain/blob/main/AGENT_WORKFLOWS.md).
 
 Run rain doctor and rain watch --once --errors. Use X-Request-ID with rain explain ID and rain watch --trace ID --once. Run rain replay ID to compare synthetic status and decisions in memory. Exit 2 means a difference. Export a Blood case with rain replay ID --test. Configure synthetic fixtures in debug.blood. Production recording is opt-in with RAIN_TRACE=1.
 
@@ -32,7 +34,7 @@ For storage and queue diagnostics use rain storage explain, rain jobs status, ra
 
 ## Access and operational checks
 
-Use rain status to inspect model and runtime state separately. Back up the selected database and objects before rain migrate. Read rain doctor for missing workers, schedule ticks and journal bounds. Production requires explicit RAIN_REGISTRATION=open, invite or closed. Use RAIN_QUEUES to declare required queues. Never capture rain access invite output in agent logs. Run rain explain ID for SQL statement counts. Export a case to a new file with rain replay ID --test example_tests.blood.
+Use rain status to inspect model and runtime state separately. Back up the selected database and objects before rain migrate. Read rain doctor for missing workers, schedule ticks and journal bounds. Production requires explicit RAIN_REGISTRATION=open, invite or closed. Use RAIN_QUEUES to declare required queues. Treat rain access invite and rain access recover ID as private operator commands. Never capture stdout in agent logs. The user enters a recovery code within 15 minutes while signed out. Runtime 3 is required. See https://bloodrain.dev/docs#auth for session policy and recovery. Run rain explain ID for SQL statement counts. Export a case to a new file with rain replay ID --test example_tests.blood.
 
 Rain sorts view parameters by binding name. Review generated signatures after upgrading. For paged room history use api.room_messages(roomId, { direction: "around", id: messageId }) or before and after with a message in that room.
 

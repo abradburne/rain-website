@@ -143,7 +143,12 @@ function search(){
   results.replaceChildren()
   const words=input.value.trim().toLowerCase().replace(/^rain(?:\s+|$)/,'').replace(/--(?=\w)/g,'').split(/\s+/)
   const matches=guides.filter(g=>words.every(w=>g.join(' ').toLowerCase().includes(w)))
-  const command={new:'start',web:'start',dev:'start',explain:'debug',replay:'debug',doctor:'debug',watch:'debug',storage:'files',test:'test',jobs:'jobs',inspect:'agents'}[words[0]]
+  const command=words[0]==='client'&&words[1]==='compare'?'debug':{
+    new:'start',web:'start',dev:'start',explain:'debug',replay:'debug',doctor:'debug',
+    watch:'debug',storage:'files',test:'test',jobs:'jobs',inspect:'agents',context:'agents',
+    help:'agents',routes:'agents',verify:'agents',access:'auth',generate:'models',
+    client:'views',views:'views',deploy:'release',release:'release'
+  }[words[0]]
   if(!matches.length && command && words.length>1){
     const fallback=guides.find(g=>g[0]===command)
     if(fallback)matches.push(fallback)
@@ -189,8 +194,8 @@ const guides=[
   [
     "agents",
     "Agent workflow",
-    "An agent can discover the app, preview a change and verify the result through the same CLI you use.",
-    "help inspect routes AGENTS.md skill dry-run JSON plan generated"
+    "Find models and public operations, preview a change and verify it with compact reports.",
+    "help context find inspect model routes operation id operationId AGENTS.md skill dry-run JSON brief verify plan generated token workflow"
   ],
   [
     "api",
@@ -202,25 +207,25 @@ const guides=[
     "models",
     "Models & migrations",
     "A model declaration generates bound queries, HTTP handlers, tests and a forward migration.",
-    "plan status migrate ORM query preload foreign keys validate Draft pagination"
+    "generate plan status migrate ORM query preload foreign keys validate Draft filter select subquery pagination scoped keyset benchmark"
   ],
   [
     "views",
     "Views & clients",
     "Serve a whole HTML page, update a fragment or generate a TypeScript module for React, Svelte or Vue.",
-    "HTML component layouts forms SPA Vue Svelte React fragment client typed routes"
+    "HTML component layouts forms SPA Vue Svelte React fragment client typed routes append_view HtmlBuf repeated components escaping flash SQLite lock"
   ],
   [
     "auth",
     "Sessions & policies",
     "Web apps deny generated model routes by default.",
-    "login permissions password accounts authorization csrf X-CSRF-Token cookie encrypted authentication"
+    "login permissions password accounts authorization csrf X-CSRF-Token cookie encrypted authentication access recover recovery password reset revoke sessions host cookies CSP suspend resume invitation"
   ],
   [
     "live",
     "WebSockets",
     "Use a short change signal to tell clients when to fetch fresh, authorized state.",
-    "live/me Live.publish notify subscribe topic unread events WebSocket"
+    "live/me live_change notify subscribe topic unread events WebSocket"
   ],
   [
     "jobs",
@@ -238,19 +243,19 @@ const guides=[
     "test",
     "Testing",
     "Rain’s generated HTTP tests exercise the router using isolated in-memory SQLite.",
-    "WebTests logout as_user HTTP policy tests lint checks"
+    "WebTests logout as_user HTTP policy tests lint checks brief -k filter test --json rerun_argv"
   ],
   [
     "debug",
     "Debugging",
     "Start with the failing request.",
-    "doctor explain watch once errors after route replay trace X-Request-ID RainError synthetic test debug.blood policy CSRF checkpoints RAIN_TRACE ready metrics health logs inspect storage debug server job retry"
+    "doctor explain watch once errors after route replay trace X-Request-ID RainError synthetic test debug.blood policy CSRF checkpoints RAIN_TRACE ready metrics health logs inspect storage debug server job retry client compare signatures baseline"
   ],
   [
     "release",
     "Deployment",
     "Rehearse a release on a restricted host.",
-    "deploy release Linux systemd SQLite Postgres PostgreSQL TLS origin production backups worker"
+    "deploy release Linux systemd SQLite checkpoints RAIN_SQLITE_CHECKPOINT_PAGES WAL benchmark performance latency throughput Postgres PostgreSQL TLS origin production backups worker"
   ]
 ]
 if(topics)for(const guide of guides)guide.push(document.getElementById(guide[0]).textContent)
