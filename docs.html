@@ -184,6 +184,7 @@ blood check</code></pre>
 <h2>Use the same route from a browser</h2>
 <p>For a custom endpoint, set <code>x-rain-route</code> to true on the operation in <code>web.json</code>. Use <code>typed_route(req)</code> in your policy and handler. After regenerating, import <code>api</code> and <code>paths</code> from <code>./rain_client</code>. Method names come from operation IDs.</p>
 <p>Use <code>render_page</code> to send an HTML document or page data to an enhanced visit. Only include client-visible props. Add <code>data-rain-form</code> to compatible forms or use <code>Rain.fragment</code> for a partial update. See the <a href="https://github.com/abradburne/rain#layouts-components-and-navigation">rendering reference</a> for the request headers and layout contract.</p>
+<p>For a live list, authorize and render the current result before returning <code>refresh_fragment(req,content)</code> in the HTML branch. Call <code>Rain.fragment('/projects','#list','refresh')</code>. When the same target and URL still have identical HTML, the server returns 204 with no body and the browser preserves the list, including focus. This saves transfer and DOM work. The server still checks access, queries the database and renders the list.</p>
 </article>
 <article id="auth">
 <h1>Sessions &amp; policies</h1>
