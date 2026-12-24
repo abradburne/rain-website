@@ -22,7 +22,7 @@
     }
   </style>
 </noscript>
-<script defer src="site.js?v=6c618f8d262e"></script>
+<script defer src="site.js?v=2dc1e8da5e95"></script>
 <!-- Privacy-friendly analytics by Plausible -->
 <script async src="https://plausible.io/js/pa-hauFXtY35jaXEV68YoDoE.js"></script>
 <script>
@@ -187,6 +187,16 @@ blood check</code></pre>
 <p>Use <code>render_page</code> to send an HTML document or page data to an enhanced visit. Only include client-visible props. Add <code>data-rain-form</code> to compatible forms or use <code>Rain.fragment</code> for a partial update. See the <a href="https://github.com/abradburne/rain#layouts-components-and-navigation">rendering reference</a> for the request headers and layout contract.</p>
 <p>For a live list, authorize and render the current result before returning <code>refresh_fragment(req,content)</code> in the HTML branch. Call <code>Rain.fragment('/projects','#list','refresh')</code>. When the same target and URL still have identical HTML, the server returns 204 with no body and the browser preserves the list, including focus. This saves transfer and DOM work. The server still checks access, queries the database and renders the list.</p>
 <p>Already rendered the same list on the page? Send <code>fragment_digest(content)</code> as a page prop. Immediately after mounting that HTML, call <code>Rain.seedFragment('/projects','#list',Rain.page.props.list_digest)</code> to skip a duplicate first download. Use the same URL and cursor when refreshing. Declare the digest in the page response schema in <code>web.json</code> and regenerate with <code>rain views</code>. See <code>rain context route chat</code> in Ember.</p>
+<h2>Retry one message after a lost response</h2>
+<p>Suppose Ember commits a message just as the connection drops. Reuse its key to recover the result without creating a second message, notification or job. Start with <code>rain context route create_messages</code>. The <code>x-rain-idempotency</code> flag and client signature tell you this POST accepts a key.</p>
+<pre><code>import { api, newWriteKey } from './rain_client'
+
+const key = newWriteKey()
+const draft = { room_id: 7, body: 'Meet at noon?' }
+const send = () =&gt; api.create_messages(draft, key)
+await send()</code></pre>
+<p>If delivery is uncertain, call the same <code>send()</code> again within 24 hours under the same account. Use a fresh key for a new message. A replay returns 201 with <code>Idempotency-Replayed: true</code>. A different room or trimmed body under that key returns 409 if you still have access. Check the conversation before doing anything else. Keep keys out of logs and URLs.</p>
+<p>To add this to your app, declare the optional <code>Idempotency-Key</code> header, run <code>rain views</code> and call <code>write_once</code> inside an authorized transaction. Native forms can use <code>write_field()?</code> alongside CSRF. Schedule <code>prune_writes</code> to remove expired receipts. Read the <a href="https://github.com/abradburne/rain/blob/main/WRITES.md">implementation guide</a> for the contract, transaction and replay checks.</p>
 </article>
 <article id="auth">
 <h1>Sessions &amp; policies</h1>
@@ -203,7 +213,7 @@ blood check</code></pre>
 <p>From a trusted terminal, use <code>rain access status ID</code> for an account’s suspension flag, unexpired grants and pending recovery state. The report omits names, session IDs and codes. Keep account state private. This check leaves idle timers unchanged.</p>
 <p>Use the local operator CLI with the correct database. <code>rain access revoke ID</code> ends all sessions for that account. <code>rain access suspend ID</code> also prevents sign-in. <code>rain access resume ID</code> allows a new sign-in and keeps old sessions invalid. After restoring a backup, keep traffic blocked, review account state, rotate the cookie key if used and run <code>rain access reset --all</code> to invalidate all restored sessions, invitations and recovery codes.</p>
 <h2>Help someone reset a password</h2>
-<p>Check <code>rain status</code> for runtime 3. Follow the <a href="https://github.com/abradburne/rain/blob/main/OPERATIONS.md#upgrade-to-runtime-3">upgrade guide</a> before migrating an existing app.</p>
+<p>Check <code>rain status</code> for runtime 4. Follow the <a href="https://github.com/abradburne/rain/blob/main/OPERATIONS.md#upgrade-to-runtime-4">upgrade guide</a> before migrating an existing app.</p>
 <ol><li>Verify the person’s identity and numeric account ID. Run <code>rain access recover ID</code> in a private terminal. Deliver the one-time <code>recovery_code</code> securely. Keep it out of logs, URLs, tickets and agent prompts.</li>
 <li>While signed out, the user chooses <strong>Use a recovery code</strong> and enters their name, the code and a new password. The code expires after 15 minutes. A replacement invalidates the previous code.</li>
 <li>Rain consumes the code and revokes every session for that account in one transaction. Sign in again. If delivery failed, <code>rain access revoke ID</code> cancels the code and all sessions.</li></ol>

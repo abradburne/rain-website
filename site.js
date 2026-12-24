@@ -213,7 +213,7 @@ const guides=[
     "views",
     "Views & clients",
     "Serve a whole HTML page, update a fragment or generate a TypeScript module for React, Svelte or Vue.",
-    "HTML component layouts forms SPA Vue Svelte React fragment conditional refresh_fragment fragment_digest Rain.seedFragment Rain.fragment X-Rain-Fragment client typed routes append_view HtmlBuf repeated components escaping flash SQLite lock"
+    "Idempotency-Key write_once prune_writes newWriteKey idempotent retry failed lost response replay duplicate messages 409 HTML component layouts forms SPA Vue Svelte React fragment conditional refresh_fragment fragment_digest Rain.seedFragment Rain.fragment X-Rain-Fragment client typed routes append_view HtmlBuf repeated components escaping flash SQLite lock"
   ],
   [
     "auth",
