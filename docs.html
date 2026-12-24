@@ -22,7 +22,7 @@
     }
   </style>
 </noscript>
-<script defer src="site.js?v=75c6d8343d82"></script>
+<script defer src="site.js?v=6c618f8d262e"></script>
 <!-- Privacy-friendly analytics by Plausible -->
 <script async src="https://plausible.io/js/pa-hauFXtY35jaXEV68YoDoE.js"></script>
 <script>
@@ -113,6 +113,7 @@ rain verify
 rain plan
 rain status</code></pre>
 <p>Run tests only in trusted projects. Check exit codes, review SQL, back up the selected database and run <code>rain migrate</code> when ready. Commit generated files and <code>package.lock</code> alongside your source.</p>
+<p>If verification returns <code>stale_client</code> or <code>stale_views</code>, review the contract and templates first. In a web app <code>rain views</code> refreshes both outputs. For a plain CRUD client use <code>rain client</code>. Run <code>rain verify</code> again.</p>
 <p>One Ember task used 733 output tokens with focused reports compared with 33,852 for full inventories and test output. See the <a href="https://github.com/abradburne/rain/blob/main/AGENT_WORKFLOWS.md">measured workflow and failure codes</a> or start with <a href="llms.txt">llms.txt</a>.</p>
 </article>
 <article id="api">
@@ -158,7 +159,7 @@ q.page(50)?
 let total = q.count()?
 let tasks = q.all()?
 let creators = preload_tasks_creator_id(tasks)?</code></pre>
-<p>Use <code>q.filter(sql"id &lt; $cursor")</code> to add a parenthesized predicate with bound values. Call <code>let page = q.select()</code> in place of <code>q.all()</code> to embed the ordered, limited query in a larger statement. Keep authorization inside the page and specify the final sort on the outer query. <a href="https://github.com/abradburne/ember-rain/blob/main/content.blood">Ember’s message history</a> uses this pattern to join only the authors and files in view.</p>
+<p>Use <code>q.filter(sql"id &lt; $cursor")</code> to add a parenthesized predicate with bound values. Call <code>let page = q.select()</code> in place of <code>q.all()</code> to embed the ordered, limited query in a larger statement. Keep authorization inside the page and specify the final sort on the outer query. <a href="https://github.com/abradburne/ember-rain/blob/main/content.blood">Ember’s message history</a> uses this pattern on SQLite. For PostgreSQL’s newest page, Ember lets the planner stop an ordered join on the room and message index.</p>
 <p>Count ignores pagination. Preloads use batches of 400 IDs. In <code>models.blood</code>, match the task draft in <code>validate_model</code> and use <code>errors.length("body",draft.body.trim(),1,4096)</code> for field-level 422 responses.</p>
 <h2>Recover a migration</h2>
 <p>Run one migrator at a time. Each version commits separately. Fix a failed version and rerun migration to resume. Preserve the generated history in <code>rain_generated.blood</code>. Rain has no automatic down migrations.</p>
@@ -185,7 +186,7 @@ blood check</code></pre>
 <p>For a custom endpoint, set <code>x-rain-route</code> to true on the operation in <code>web.json</code>. Use <code>typed_route(req)</code> in your policy and handler. After regenerating, import <code>api</code> and <code>paths</code> from <code>./rain_client</code>. Method names come from operation IDs.</p>
 <p>Use <code>render_page</code> to send an HTML document or page data to an enhanced visit. Only include client-visible props. Add <code>data-rain-form</code> to compatible forms or use <code>Rain.fragment</code> for a partial update. See the <a href="https://github.com/abradburne/rain#layouts-components-and-navigation">rendering reference</a> for the request headers and layout contract.</p>
 <p>For a live list, authorize and render the current result before returning <code>refresh_fragment(req,content)</code> in the HTML branch. Call <code>Rain.fragment('/projects','#list','refresh')</code>. When the same target and URL still have identical HTML, the server returns 204 with no body and the browser preserves the list, including focus. This saves transfer and DOM work. The server still checks access, queries the database and renders the list.</p>
-<p>Already rendered the same list on the page? Send <code>fragment_digest(content)</code> as a page prop. Immediately after mounting that HTML, call <code>Rain.seedFragment('/projects','#list',Rain.page.props.list_digest)</code> to skip a duplicate first download. Use the same URL and cursor when refreshing.</p>
+<p>Already rendered the same list on the page? Send <code>fragment_digest(content)</code> as a page prop. Immediately after mounting that HTML, call <code>Rain.seedFragment('/projects','#list',Rain.page.props.list_digest)</code> to skip a duplicate first download. Use the same URL and cursor when refreshing. Declare the digest in the page response schema in <code>web.json</code> and regenerate with <code>rain views</code>. See <code>rain context route chat</code> in Ember.</p>
 </article>
 <article id="auth">
 <h1>Sessions &amp; policies</h1>

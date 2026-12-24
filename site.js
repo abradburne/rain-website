@@ -195,7 +195,7 @@ const guides=[
     "agents",
     "Agent workflow",
     "Find models and public operations, preview a change and verify it with compact reports.",
-    "help context find inspect model routes operation id operationId AGENTS.md skill dry-run JSON brief verify plan generated token workflow"
+    "help context find inspect model routes operation id operationId AGENTS.md skill dry-run JSON brief verify plan generated token workflow stale_client stale_views"
   ],
   [
     "api",
@@ -213,13 +213,13 @@ const guides=[
     "views",
     "Views & clients",
     "Serve a whole HTML page, update a fragment or generate a TypeScript module for React, Svelte or Vue.",
-    "HTML component layouts forms SPA Vue Svelte React fragment client typed routes append_view HtmlBuf repeated components escaping flash SQLite lock"
+    "HTML component layouts forms SPA Vue Svelte React fragment conditional refresh_fragment fragment_digest Rain.seedFragment Rain.fragment X-Rain-Fragment client typed routes append_view HtmlBuf repeated components escaping flash SQLite lock"
   ],
   [
     "auth",
     "Sessions & policies",
     "Web apps deny generated model routes by default.",
-    "login permissions password accounts authorization csrf X-CSRF-Token cookie encrypted authentication access recover recovery password reset revoke sessions host cookies CSP suspend resume invitation"
+    "login permissions password accounts authorization csrf X-CSRF-Token cookie encrypted authentication access status grants unexpired_grants recovery_pending recover recovery password reset revoke sessions host cookies CSP suspend resume invitation"
   ],
   [
     "live",
