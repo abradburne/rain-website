@@ -193,14 +193,15 @@ blood check</code></pre>
 </article>
 <article id="live">
 <h1>WebSockets</h1>
-<p>Use a short change signal to tell clients when to fetch fresh, authorized state. The server keeps subscriptions in memory.</p>
-<h2>Publish after commit</h2>
-<p>Check access to <code>/live/{topic}</code> in <code>web_subscribe</code>. The starter permits a signed-in user’s own numeric ID. After committing a write, call <code>Live.publish(topic)</code>. For one account, use <code>Live.notify(account_id)</code> on its personal <code>/live/me</code> channel.</p>
-<pre><code>const url = new URL('/live/me', location.href)
-url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
-const socket = new WebSocket(url)
+<p>Ember opens one socket per tab for the signed-in account, the room directory and the selected room. The server sends a small change signal. The client fetches the current data over HTTP.</p>
+<h2>Publish inside the transaction</h2>
+<p>Check every numeric topic in <code>web_subscribe</code>. The starter permits the account’s own ID. In Ember, topic 0 covers the directory and positive IDs require room membership. The personal topic <code>me</code> always comes from the session.</p>
+<p>After writing the message and activity rows, call <code>live_change([room.id], recipients)?</code> in the same write transaction. Other processes see the change after commit. A rollback removes it. Send an empty topic list for personal updates.</p>
+<h2>Subscribe from a typed client</h2>
+<pre><code>const socket = api.subscribe(['me', 0, roomId])
 socket.onmessage = () =&gt; refreshAuthorizedState()</code></pre>
-<p>Provide your own refresh function and reconnect after disconnects. Events may coalesce. Recheck permissions when fetching over HTTP and when changing a conversation’s audience.</p>
+<p>This Ember example opens <code>/live/me,0,42</code> for room 42. Supply your own refresh function. The server accepts up to eight unique topics and closes the socket if any permission is lost. Recheck membership before reconnecting with backoff and jitter. Refetch on reconnect because updates can coalesce.</p>
+<p>Listeners share a database journal. Each process with active peers checks it every 200 ms. A gap in retained history triggers a refresh. Inspect <code>live_sequence</code> in <code>rain doctor</code> when diagnosing delivery across processes.</p>
 <h2>Load activity in batches</h2>
 <p>Use <code>preload_activity</code> for the topics an account can read, then <code>loaded_activity</code> for individual summaries. Batch recipients with <code>record_activity_batch</code> inside the message transaction. Ember updates the directory order before publishing and derives the alert list from the same response.</p>
 <p>To jump to an older search match, call <code>api.room_messages(roomId, { direction: "around", id: messageId })</code>. Ember checks membership and returns up to 100 messages. Use <code>before</code> or <code>after</code> with the first or last ID to page through history. Viewing history leaves unread markers alone.</p>
@@ -231,6 +232,9 @@ rain jobs list
 rain jobs run
 rain jobs status</code></pre>
 <p>Use <code>rain serve</code> while stepping manually. <code>rain dev</code> processes jobs automatically. Use a separate <code>jobs worker</code> process for a release. Keep application handlers short because their database writes and completion share a transaction.</p>
+<h2>Handle a lost claim</h2>
+<p>Workers claim jobs for 60 seconds. For work outside a database transaction, renew before expiry with <code>renew_job(job, now)?</code>. Stop on a failed renewal. A cancelled or superseded attempt cannot complete the job. A receiver that supports idempotency can use <code>job_effect_key(job)</code> scoped to the deployment to recognize a retry after a lost acknowledgement.</p>
+<p>Check <code>claim_delay_s</code>, queue, worker and attempt in each worker report. Compare claim delays with <code>rain metrics</code> to distinguish waiting work from a slow handler.</p>
 </article>
 <article id="files">
 <h1>Storage &amp; search</h1>
@@ -243,6 +247,8 @@ rain jobs list images</code></pre>
 <h2>Upload with a resume point</h2>
 <p>For a small file, use <code>Rain.upload</code> with the begin, relay and completion URLs. Above the 2 MiB single-request limit, use <code>Rain.multipart</code>. It sends 512 KiB parts and supports files up to 32 MiB. The client hashes each part and resumes at the confirmed byte offset when the same file is selected again within 24 hours.</p>
 <p>Authorize the current account and destination before every operation. Provide your own routes for <code>resume_upload</code>, <code>upload_part</code> and completion. Verify the receipt and call <code>attach</code> inside the parent write transaction. See the <a href="https://github.com/abradburne/rain/blob/main/STORAGE.md">adapter and upload guide</a> for the full contract.</p>
+<h2>Verify a restore</h2>
+<p>Restore matching database and object versions in isolation. Before admitting traffic, run <code>rain storage verify</code> to check every published original against its stored length and checksum. Compare totals with the backup inventory. Test downloads as a member and an outsider. The scan excludes cached previews and unfinished uploads.</p>
 <h2>Inspect an image</h2>
 <p>The images queue prepares thumbnails and previews. Recheck download permissions on cache hits. When a preview returns HTTP 202, retry after the indicated delay. <code>rain storage explain messages 1</code> inspects record 1 in a space named messages.</p>
 <h2>Search authorized records</h2>
@@ -311,7 +317,8 @@ rain client --check</code></pre>
 <h1>Deployment</h1>
 <p>Rehearse a release on a restricted host. Rain and Blood are pre-alpha and unaudited. Keep the experimental server behind a trusted TLS proxy.</p>
 <h2>Prepare a web project</h2>
-<pre><code>rain deploy
+<pre><code>rain runtime --check
+rain deploy
 rain deploy --check
 rain release</code></pre>
 <p>Review the generated Linux systemd examples. The release command checks generated runtime drift, views, tests and build output. Verify the release digest and keep the previous binary alongside a tested database backup.</p>
@@ -322,7 +329,12 @@ rain release</code></pre>
 <pre><code>./rain-app status
 ./rain-app migrate
 ./rain-app ready</code></pre>
-<p>Set <code>RAIN_REGISTRATION</code> explicitly. Declare the queues a deployment needs with <code>RAIN_QUEUES</code>, for example <code>chat,images,maintenance</code> in Ember. Production doctor checks scheduled queues even without pending jobs. Inspect <code>workers.missing</code> and <code>workers.stale_ticks</code>. Supervise <code>./rain-app serve</code> and <code>./rain-app jobs worker</code> separately. Use one web process because WebSocket subscriptions live in memory. Follow the <a href="https://github.com/abradburne/rain/blob/main/OPERATIONS.md">operations guide</a> for proxy configuration, storage cleanup and rollback.</p>
+<p>Set <code>RAIN_REGISTRATION</code> explicitly. Declare the queues a deployment needs with <code>RAIN_QUEUES</code>, for example <code>chat,images,maintenance</code> in Ember. Production doctor checks scheduled queues even without pending jobs. Inspect <code>workers.missing</code> and <code>workers.stale_ticks</code>. Supervise <code>./rain-app serve</code> and <code>./rain-app jobs worker</code> separately. Set a distinct <code>RAIN_PORT</code> for each listener on the host. Share the database, origin, session settings and object store. Follow the <a href="https://github.com/abradburne/rain/blob/main/OPERATIONS.md">operations guide</a> for proxy configuration, storage cleanup and rollback.</p>
+<h2>Keep slow transfers off the chat server</h2>
+<p>Ember calls <code>still_authorized(user, req)</code> after reading a stored file and before publishing a staged upload. It also checks membership inside the write transaction. The extra session checks do not extend idle time.</p>
+<p><a href="https://github.com/abradburne/ember-rain/blob/main/BENCHMARKS.md">Run the Ember HTTP benchmarks</a> to compare signed-in HTML, JSON, attachment reads and writes on SQLite and PostgreSQL. Each run reports throughput, latency percentiles and errors as JSON.</p>
+<p>Local development needs no configuration. For a release, mark upload and download operations in <code>web.json</code> with <code>"x-rain-transfer": true</code>, regenerate views and run <code>rain deploy</code>. Review <code>deploy/Caddyfile.transfers</code> and the <code>rain-transfer@.service</code> template. Start transfer instances on 3101 and 3102 before switching the proxy.</p>
+<p>The proxy allows four active transfers per instance. A busy pool can return 503. Resume from the confirmed offset. Each transfer process has an HTTP connection limit of eight. Downloads still buffer complete verified files, so measure memory before raising <code>RAIN_HTTP_LIMIT</code>.</p>
 </article>
 </div>
 <div class="rail">

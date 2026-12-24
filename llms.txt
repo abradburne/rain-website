@@ -31,3 +31,7 @@ For storage and queue diagnostics use rain storage explain, rain jobs status, ra
 Use rain status to inspect model and runtime state separately. Back up the selected database and objects before rain migrate. Read rain doctor for missing workers, schedule ticks and journal bounds. Production requires explicit RAIN_REGISTRATION=open, invite or closed. Use RAIN_QUEUES to declare required queues. Never capture rain access invite output in agent logs. Run rain explain ID for SQL statement counts. Export a case to a new file with rain replay ID --test example_tests.blood.
 
 Rain sorts view parameters by binding name. Review generated signatures after upgrading. For paged room history use api.room_messages(roomId, { direction: "around", id: messageId }) or before and after with a message in that room.
+
+Run rain runtime --check to compare generated files and review app-owned hooks. Use rain storage verify on an isolated restore and check failed and verified_bytes. Inspect worker claim_delay_s. Renew long jobs with renew_job(job, now) before the 60-second lease expires.
+
+Use live_change(topics,accounts) inside the write transaction. The shared journal distributes invalidations to listeners on distinct RAIN_PORT values. Ember uses api.subscribe(["me",0,roomId]) and reloads authorized state. Mark upload and download operations with x-rain-transfer in web.json for the optional Caddyfile.transfers and rain-transfer@.service examples.
