@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bloodrain.dev/sitemap.xml
