@@ -39,3 +39,5 @@ Rain sorts view parameters by binding name. Review generated signatures after up
 Run rain runtime --check to compare generated files and review app-owned hooks. Use rain storage verify on an isolated restore and check failed and verified_bytes. Inspect worker claim_delay_s. Renew long jobs with renew_job(job, now) before the 60-second lease expires.
 
 Use live_change(topics,accounts) inside the write transaction. The shared journal distributes invalidations to listeners on distinct RAIN_PORT values. Ember uses api.subscribe(["me",0,roomId]) and reloads authorized state. Mark upload and download operations with x-rain-transfer in web.json for the optional Caddyfile.transfers and rain-transfer@.service examples.
+
+Before changing a trusted public contract, save rain routes to before.json. Run rain client --compare before.json to flag removed or changed generated signatures. Test authorization separately.

@@ -308,6 +308,7 @@ rain jobs list images
 rain jobs status</code></pre>
 <p>Check the confirmed offset for interrupted work and compare image-job attempts with cached variants. A fresh heartbeat only proves that a worker reported in. Rising lag and expired leases suggest a processing problem. Correct the cause before using <code>rain jobs retry ID</code>.</p>
 <h2>Is the client stale?</h2>
+<p>Before editing a trusted contract, save <code>rain routes &gt; before.json</code>. Afterwards, run <code>rain client --compare before.json</code>. Additions pass. A removed or changed client signature exits 1 for review. This read-only comparison covers generated types, methods, paths and selected success statuses. Check authorization and runtime behavior separately.</p>
 <pre><code>rain routes
 rain views --check
 rain client --check</code></pre>
