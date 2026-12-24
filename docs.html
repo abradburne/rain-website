@@ -326,6 +326,7 @@ rain release</code></pre>
 <p>If SQLite writes pause periodically, compare <a href="https://github.com/abradburne/ember-rain/blob/main/BENCHMARKS.md">Ember’s sustained workloads</a> on your deployment disk. Rain accepts <code>RAIN_SQLITE_CHECKPOINT_PAGES</code> from 1 to 65,536 for SQLite only. The default is 1,000 pages. A higher threshold can trade fewer pauses for a larger write-ahead log and longer individual stalls. Measure p99 and disk usage before adopting it.</p>
 <p>Use an absolute <code>RAIN_DB</code> path on persistent local disk for SQLite. For PostgreSQL, set <code>RAIN_DATABASE_URL</code> via a secret manager and preview <code>rain plan --postgres</code>. Use the same environment for the migrator, web process and worker.</p>
 <h2>Check the release</h2>
+<p>Start with <code>rain verify --plan</code> for a read-only checklist. Use <code>rain verify rain_client.ts</code> after a client edit or <code>rain verify</code> for all applicable project checks. The JSON result lists the checks that ran. Full verification runs tests and type checking. Use a trusted checkout and check the exit status before release.</p>
 <p>Set <code>RAIN_ENV=production</code> and an exact HTTPS <code>RAIN_ORIGIN</code> without a trailing slash. Back up the existing data, stop traffic and run a single migrator.</p>
 <pre><code>./rain-app status
 ./rain-app migrate

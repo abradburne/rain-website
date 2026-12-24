@@ -18,6 +18,8 @@
 
 ## Local workflow
 
+Preview checks with rain verify --plan. Run rain verify in a trusted checkout for a compact handoff verdict. Explicit paths scope checks to those inputs. Inspect ran and the exit code.
+
 Build the CLI with blood build -o "$HOME/.local/bin/rain" in the Rain checkout. Put that directory on PATH. Create projects outside the checkout with rain new studio and cd studio. Run rain web before customizing main.blood. Run rain dev for an isolated local web app with SQLite and inline job processing.
 
 Read the generated AGENTS.md and .agents/skills/rain/SKILL.md before editing an app. Run rain help, rain inspect, rain routes and rain content for JSON discovery. Use rain generate model Note body:string --dry-run to preview SQL and API changes. Inspect rain plan and rain status before applying migrations. Back up data before running rain migrate.
