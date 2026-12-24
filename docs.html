@@ -323,6 +323,7 @@ rain deploy --check
 rain release</code></pre>
 <p>Review the generated Linux systemd examples. The release command checks generated runtime drift, views, tests and build output. Verify the release digest and keep the previous binary alongside a tested database backup.</p>
 <h2>Choose a database</h2>
+<p>If SQLite writes pause periodically, compare <a href="https://github.com/abradburne/ember-rain/blob/main/BENCHMARKS.md">Ember’s sustained workloads</a> on your deployment disk. Rain accepts <code>RAIN_SQLITE_CHECKPOINT_PAGES</code> from 1 to 65,536 for SQLite only. The default is 1,000 pages. A higher threshold can trade fewer pauses for a larger write-ahead log and longer individual stalls. Measure p99 and disk usage before adopting it.</p>
 <p>Use an absolute <code>RAIN_DB</code> path on persistent local disk for SQLite. For PostgreSQL, set <code>RAIN_DATABASE_URL</code> via a secret manager and preview <code>rain plan --postgres</code>. Use the same environment for the migrator, web process and worker.</p>
 <h2>Check the release</h2>
 <p>Set <code>RAIN_ENV=production</code> and an exact HTTPS <code>RAIN_ORIGIN</code> without a trailing slash. Back up the existing data, stop traffic and run a single migrator.</p>

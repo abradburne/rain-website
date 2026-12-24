@@ -14,6 +14,8 @@
 - [Operations](https://github.com/abradburne/rain/blob/main/OPERATIONS.md): deployment, queues, PostgreSQL and diagnostics.
 - [Blood](https://github.com/anomalyco/blood): compiler and toolchain.
 
+- [Dynamic benchmarks](https://github.com/abradburne/ember-rain/blob/main/BENCHMARKS.md) include authenticated Ember traffic and a separate matched CRUD workload. Inspect database.checkpoint_pages before changing RAIN_SQLITE_CHECKPOINT_PAGES.
+
 ## Local workflow
 
 Build the CLI with blood build -o "$HOME/.local/bin/rain" in the Rain checkout. Put that directory on PATH. Create projects outside the checkout with rain new studio and cd studio. Run rain web before customizing main.blood. Run rain dev for an isolated local web app with SQLite and inline job processing.
