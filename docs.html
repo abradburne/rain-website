@@ -107,14 +107,21 @@ Leave files and the database unchanged.</code></pre>
 <pre><code>rain generate model Note body:string --dry-run --brief
 rain verify --plan</code></pre>
 <p>In a plain CRUD app check <code>client_comparison.ok</code> for signature changes even when the preview succeeds. Drop <code>--brief</code> for the proposed full contract. In a web app, previews return <code>contract</code> set to null. Public endpoints are declared separately in <code>web.json</code>.</p>
-<h2>Apply and verify</h2>
-<pre><code>rain generate model Note body:string
-rain test --brief
-rain verify
+<h2>Connect via MCP or speculative slices</h2>
+<pre><code>rain mcp
+rain try '[{"op":"add_model","name":"Note","fields":["body:string"]},{"op":"add_slice","method":"get","path":"/notes","id":"listNotes","res_model":"Note","collection":true,"policy":"authenticated"}]'
+rain probe GET /notes --matrix anonymous,suspended --assert-status 200 --assert-sql-max 5
+rain audit --max-sql 25
+rain verify --fix --detail</code></pre>
+<p><code>rain mcp</code> runs Rain as a native stdio JSON-RPC 2.0 MCP server exposing <code>rain_context</code>, <code>rain_graph</code>, <code>rain_try</code>, <code>rain_probe</code>, <code>rain_audit</code>, <code>rain_test</code>, and <code>rain_check</code>. <code>rain try</code> snapshots touched files, applies the intent (including typed <code>req</code>/<code>res</code>/<code>res_model</code>/<code>collection</code> schemas and co-located <code>slice_&lt;op&gt;.blood</code> files), regenerates <code>rain_views.blood</code> and <code>rain_client.ts</code>, runs <code>blood check</code>, and automatically rolls back every change on failure.</p>
+<p><code>add_slice</code> co-locates typed request/response structs, <code>allow_&lt;op&gt;</code>, and <code>handle_&lt;op&gt;</code> in a single small <code>slice_&lt;op&gt;.blood</code> file wired automatically via <code>slice_allowed</code> and <code>slice_action</code>—so multiple features and parallel subagents never collide on monolithic <code>web.json</code> or <code>web_app.blood</code>. Domain helpers declaring <code>needs { Authorized }</code> are statically guaranteed by the Blood compiler to run only after <code>web_allowed</code> approves the request.</p>
+<h2>Apply and verify fast</h2>
+<pre><code>rain test --affected --brief --detail
+rain verify --fix --detail
 rain plan
 rain status</code></pre>
+<p><code>rain verify</code> runs <code>check</code> before <code>test</code> to fail fast on type errors. Pass <code>--fix</code> to apply <code>auto_safe</code> local regenerations before checking and <code>--detail</code> (on <code>verify</code> or <code>test --brief</code>) for bounded first-failure diagnostics in one turn. Use <code>rain test --affected [REV]</code> to run only tests matching changes since a saved snapshot. Runtime and debug commands reuse a content-hashed dev binary under <code>.blood/rain-dev</code> so repeated runs execute in milliseconds.</p>
 <p>Run tests only in trusted projects. Check exit codes, review SQL, back up the selected database and run <code>rain migrate</code> when ready. Commit generated files and <code>package.lock</code> alongside your source.</p>
-<p>If verification returns <code>stale_client</code> or <code>stale_views</code>, review the contract and templates first. In a web app <code>rain views</code> refreshes both outputs. For a plain CRUD client use <code>rain client</code>. Run <code>rain verify</code> again.</p>
 <p>One Ember task used 733 output tokens with focused reports compared with 33,852 for full inventories and test output. See the <a href="https://github.com/abradburne/rain/blob/main/AGENT_WORKFLOWS.md">measured workflow and failure codes</a> or start with <a href="llms.txt">llms.txt</a>.</p>
 </article>
 <article id="api">
@@ -342,8 +349,12 @@ blood lint access_tests.blood</code></pre>
 <p>Add a non-member, a former member and a person without a session to each private-resource test. Check origin and socket behavior against a live local server. Run migrations twice against a disposable copy of the target database before release.</p>
 </article>
 <article id="debug">
-<h1>Debugging</h1>
-<p>Start with the failing request. Copy its <code>X-Request-ID</code> response header, read <code>RainError.requestId</code> in the TypeScript client or find <code>request_id</code> in the server log.</p>
+<h1>Probing, auditing &amp; debugging</h1>
+<h2>Test any route in memory (no server needed)</h2>
+<pre><code>rain probe POST /tasks --as owner --body '{"title":"Ship"}' --matrix anonymous,outsider,suspended,duplicate --assert-sql-max 5 --save-test task_tests.blood
+rain audit --max-sql 25</code></pre>
+<p><code>rain probe</code> executes any route directly in isolated in-memory SQLite (<code>WebTests</code>) without booting a server or requiring a prior retained request. It reports HTTP status, bounded body preview (redacted on <code>/auth/*</code>), exact SQL statement count, trace stages, enqueued jobs, live topics, and per-variation matrix pass/fail. <code>rain audit</code> sweeps every mounted custom route in <code>web.json</code> for anonymous, suspended, and outsider access regressions plus SQL statement budgets.</p>
+<p>For live server requests, start with the failing request’s <code>X-Request-ID</code> response header, <code>RainError.requestId</code> in the TypeScript client, or <code>request_id</code> in the server log.</p>
 <h2>Which check blocked the request?</h2>
 <pre><code>rain doctor
 rain watch --once --errors</code></pre>
