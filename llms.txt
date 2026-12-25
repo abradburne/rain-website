@@ -1,4 +1,4 @@
-# Rain 0.0.1
+# Rain 0.0.2
 
 > An agent-first web framework for Blood 0.0.22. Pre-alpha. Blood crypto and TLS are unaudited. Use isolated test data.
 
