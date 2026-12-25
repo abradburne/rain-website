@@ -52,6 +52,7 @@
 <a href="#agents">Agent workflow</a>
 <a href="#api">Your first API</a>
 <div class="group">Build</div>
+<a href="#collections">Collections</a>
 <a href="#models">Models &amp; migrations</a>
 <a href="#views">Views &amp; clients</a>
 <a href="#auth">Sessions &amp; policies</a>
@@ -136,7 +137,30 @@ curl --json '{"name":"Studio"}' "$base/projects"
 curl --json '{"body":"Ship Rain","project_id":1,"creator_id":1}' "$base/tasks"
 curl "$base/projects/1/tasks"
 curl "$base/tasks/1/relationships/creator_id"</code></pre>
-<p>Check the project’s tasks and the creator relationship in the responses. Retrieve the OpenAPI 3.1 document from <code>/openapi.json</code>. The collection route lists up to 100 rows. Use PUT to replace a whole record.</p>
+<p>Check the project’s tasks and the creator relationship in the responses. Retrieve the OpenAPI 3.1 document from <code>/openapi.json</code>. <a href="#collections">Collections</a> return items and links to adjacent pages. Use PUT to replace a whole record.</p>
+</article>
+<article id="collections">
+<h1>Collections</h1>
+<p>Get the next 20 tasks for one project, newest first. Ask Rain for the operation’s supported filters and sort keys before you build the query.</p>
+<pre><code>rain context collection tasks_by_project_id
+curl 'http://127.0.0.1:3000/projects/1/tasks?size=20&amp;sort=-id&amp;contains_body=ship'</code></pre>
+<p>List and has-many routes return <code>{ items, meta }</code>. Follow <code>meta.next</code> or <code>meta.previous</code> by replacing the query on the same path. An empty link marks the end. The default size is 25 and the maximum is 100.</p>
+<h2>Two ways to page</h2>
+<p>Start without a page number for keyset pagination. Each continuation looks up the anchor ID within the filtered scope. The query fetches one extra result to detect another page and skips the count. An inaccessible or deleted anchor returns <code>400 stale_cursor</code>. Restart at the first page.</p>
+<p>For numbered links, pass <code>page=1</code>. Rain runs a separate filtered count and returns <code>meta.total</code> and <code>meta.pages</code>. In cursor mode both values are −1. Choose one of page, before or after. Repeated, malformed and unsupported options return 400.</p>
+<h2>Filtering and sorting</h2>
+<p>Combine exact matches (<code>eq_creator_id</code>), numeric bounds (<code>gt_id</code>, <code>lt_id</code>) and literal text matches (<code>contains_body</code>). Use a minus sign for descending order. ID breaks ties in the same direction. Reset the position when filters change. Index frequently used scope and sort columns. Substring matching may scan rows.</p>
+<pre><code>const result = await api.listTask({
+  eq_creator_id: 1, sort: "-id", page: 1, size: 20
+})
+console.log(result.items, result.meta.pages)</code></pre>
+<h2>Custom web routes</h2>
+<p>In <code>web.json</code> mark a GET with <code>x-rain-collection</code> and declare its parameters, sort enum, default and response. Run <code>rain views</code> to generate its allowlist and typed client. See <a href="https://github.com/abradburne/ember-rain/blob/main/web.json">Ember’s people picker contract</a>.</p>
+<pre><code>let users = UserQuery {}
+let account = user.id
+users.filter(sql"id &lt;&gt; $account")
+return users.collection(req,collection_op_list_users())?</code></pre>
+<p>Authorize first. Apply visibility predicates on every page. The JSON helper returns full rows. For custom projections and HTML, call <code>users.collect(raw, policy)?</code>, handle invalid input, then render <code>pagination(page.meta)</code> in a trusted slot. For dialogs, <code>Rain.pagination(nav, meta, load)</code> passes the selected query to your callback.</p>
 </article>
 <article id="models">
 <h1>Models &amp; migrations</h1>

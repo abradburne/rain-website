@@ -22,7 +22,7 @@ Preview checks with rain verify --plan. Run rain verify in a trusted checkout fo
 
 Build the CLI with blood build -o "$HOME/.local/bin/rain" in the Rain checkout. Put that directory on PATH. Create projects outside the checkout with rain new studio and cd studio. Run rain web before customizing main.blood. Run rain dev for an isolated local web app with SQLite and inline job processing.
 
-Read AGENTS.md and the relevant Rain skill section. Use rain context for a compact inventory, rain context find TEXT to search models and public paths, rain context model NAME for declared indexes and relationships and rain context route OPERATION_ID for client types. Pass next_offset for another page. Use rain help COMMAND for syntax. Expand to rain inspect or rain routes only when needed.
+Read AGENTS.md and the relevant Rain skill section. Use rain context for a compact inventory, rain context find TEXT to search models and public paths, rain context model NAME for declared indexes and relationships and rain context route OPERATION_ID for client types. Pass next_offset for another inventory page. Use rain context collection OPERATION_ID for query options. Follow meta.next or meta.previous on the same path, or request page=1 for counts. Scope each query before paging. See https://bloodrain.dev/docs#collections. Use rain help COMMAND for syntax. Expand to rain inspect or rain routes only when needed.
 
 Preview with rain generate model Note body:string --dry-run --brief. Check client_comparison.ok for CRUD impact. In web apps the public contract lives separately in web.json. Remove both preview flags to write. Review rain plan and rain status before migrating a backup-tested database.
 
