@@ -6,6 +6,7 @@
 
 - [Developer guides](https://bloodrain.dev/docs) and [agent workflow](https://bloodrain.dev/docs#agents).
 
+- [Board example](https://github.com/abradburne/board-rain) — multi-tenant issue tracker using vertical slices (`slice_*.blood`), `Authorized` capability, `write_once`, collections, and `rain probe`/`rain audit`.
 - [Ember example](https://github.com/abradburne/ember-rain) with private chat and job tracing.
 - [Request debugging](https://github.com/abradburne/rain/blob/main/DEBUGGING.md) and [CLI examples](https://bloodrain.dev/docs#debug).
 - [Rain](https://github.com/abradburne/rain): CLI, generators and examples.
