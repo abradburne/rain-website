@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Documentation — Rain 0.0.2</title>
+<title>Documentation — Rain 0.0.3</title>
 <meta name="description" content="Build web apps in Blood with typed routes, server-rendered HTML, TypeScript clients, durable jobs and a CLI that agents can inspect.">
 <link rel="canonical" href="https://bloodrain.dev/docs">
 <meta property="og:url" content="https://bloodrain.dev/docs">
@@ -37,7 +37,7 @@
     <a href="index.html" class="logo" aria-label="Rain home"><svg viewBox="0 0 296 64" aria-hidden="true" fill="currentColor">
 <g transform="translate(16 0) skewX(-13)"><path d="M0 0H15V42H0zM21 0H36V53H21zM42 0H57V64H42z"/>
 <path fill-rule="evenodd" d="M74 0H112L121 9V30L113 37L123 64H105L96 40H91V64H74ZM91 14V27H104V14ZM127 64L139 0H168L179 64H161L160 52H146L144 64ZM148 39H158L154 13H152ZM185 0H203V64H185ZM211 0H228L244 32V0H260V64H243L227 31V64H211Z"/></g></svg></a>
-    <span class="version">v0.0.2</span>
+    <span class="version">v0.0.3</span>
     <a class="docs-link" aria-current="page" href="docs.html">Docs</a>
     <a href="docs.html#agents">Agent guide</a>
     <a class="source" href="https://github.com/abradburne/rain">GitHub ↗</a>
@@ -63,6 +63,7 @@
 <a href="#test">Testing</a>
 <a href="#debug">Debugging</a>
 <a href="#release">Deployment</a>
+<a href="#changelog">Changelog</a>
 </aside>
 <div class="pages">
 <article id="start">
@@ -84,10 +85,10 @@ cd studio
 rain web
 rain test --json
 rain dev</code></pre>
-<p>Open <a href="http://127.0.0.1:3000">127.0.0.1:3000</a> and register a disposable account. Dev mode applies migrations, runs a local server and processes jobs in the same process. Press Control-C to stop it.</p>
-<p>Run <code>rain web</code> before editing <code>main.blood</code>. Open <code>views/home.rain</code>, change the greeting and run <code>rain views</code> to rebuild the templates. Restart <code>rain dev</code> to see your changes.</p>
+<p>Open <a href="http://127.0.0.1:3000">127.0.0.1:3000</a> and register a disposable account. Dev mode applies migrations, runs a local server with inline job processing, and watches <code>views/*.rain</code>, <code>web.json</code>, and user <code>.blood</code> files via Blood’s <code>pkg/watch</code> for automatic live reload (pass <code>--no-watch</code> for single-process runs). Edits inside <code>assets/</code> serve straight from disk with zero rebuilds.</p>
+<p>Run <code>rain web</code> before editing <code>main.blood</code>. New apps organize generated files under <code>gen/</code>, vertical slices under <code>slices/</code>, templates under <code>views/</code>, static files under <code>assets/</code>, and tests under <code>tests/</code>.</p>
 <h2>What’s safe to use?</h2>
-<p>Rain 0.0.2 is pre-alpha. Blood’s cryptography and TLS are unaudited. Use disposable data in isolated environments. Keep real credentials and sensitive workloads out of these experiments.</p>
+<p>Rain 0.0.3 is pre-alpha. Blood’s cryptography and TLS are unaudited. Use disposable data in isolated environments. Keep real credentials and sensitive workloads out of these experiments.</p>
 </article>
 <article id="agents">
 <h1>Agent workflow</h1>
@@ -113,8 +114,8 @@ rain try '[{"op":"add_model","name":"Note","fields":["body:string"]},{"op":"add_
 rain probe GET /notes --matrix anonymous,suspended --assert-status 200 --assert-sql-max 5
 rain audit --max-sql 25
 rain verify --fix --detail</code></pre>
-<p><code>rain mcp</code> runs Rain as a native stdio JSON-RPC 2.0 MCP server exposing <code>rain_context</code>, <code>rain_graph</code>, <code>rain_try</code>, <code>rain_probe</code>, <code>rain_audit</code>, <code>rain_test</code>, and <code>rain_check</code>. <code>rain try</code> snapshots touched files, applies the intent (including typed <code>req</code>/<code>res</code>/<code>res_model</code>/<code>collection</code> schemas and co-located <code>slice_&lt;op&gt;.blood</code> files), regenerates <code>rain_views.blood</code> and <code>rain_client.ts</code>, runs <code>blood check</code>, and automatically rolls back every change on failure.</p>
-<p><code>add_slice</code> co-locates typed request/response structs, <code>allow_&lt;op&gt;</code>, and <code>handle_&lt;op&gt;</code> in a single small <code>slice_&lt;op&gt;.blood</code> file wired automatically via <code>slice_allowed</code> and <code>slice_action</code>—so multiple features and parallel subagents never collide on monolithic <code>web.json</code> or <code>web_app.blood</code>. Domain helpers declaring <code>needs { Authorized }</code> are statically guaranteed by the Blood compiler to run only after <code>web_allowed</code> approves the request.</p>
+<p><code>rain mcp</code> runs Rain as a native stdio JSON-RPC 2.0 MCP server exposing <code>rain_context</code>, <code>rain_graph</code>, <code>rain_try</code>, <code>rain_probe</code>, <code>rain_audit</code>, <code>rain_test</code>, and <code>rain_check</code>. <code>rain try</code> snapshots touched files, applies the intent (including typed <code>req</code>/<code>res</code>/<code>res_model</code>/<code>collection</code> schemas and co-located <code>slices/&lt;op&gt;.blood</code> files), regenerates <code>gen/rain_views.blood</code>, <code>gen/rain_contract.blood</code>, and <code>gen/rain_client.ts</code>, runs <code>blood check</code>, and automatically rolls back every change on failure.</p>
+<p><code>add_slice</code> co-locates typed request/response structs, <code>allow_&lt;op&gt;</code>, and <code>handle_&lt;op&gt;</code> in a single small <code>slices/&lt;op&gt;.blood</code> file wired automatically via <code>slice_allowed</code> and <code>slice_action</code> in <code>gen/rain_contract.blood</code>—so multiple features and parallel subagents never collide on monolithic <code>web.json</code> or <code>web_app.blood</code>. Domain helpers declaring <code>needs { Authorized }</code> are statically guaranteed by the Blood compiler to run only after <code>web_allowed</code> approves the request.</p>
 <h2>Apply and verify fast</h2>
 <pre><code>rain test --affected --brief --detail
 rain verify --fix --detail
@@ -416,6 +417,31 @@ rain release</code></pre>
 <p>Local development needs no configuration. For a release, mark upload and download operations in <code>web.json</code> with <code>"x-rain-transfer": true</code>, regenerate views and run <code>rain deploy</code>. Review <code>deploy/Caddyfile.transfers</code> and the <code>rain-transfer&#64;.service</code> template. Start transfer instances on 3101 and 3102 before switching the proxy.</p>
 <p>The proxy allows four active transfers per instance. A busy pool can return 503. Resume from the confirmed offset. Each transfer process has an HTTP connection limit of eight. Downloads still buffer complete verified files, so measure memory before raising <code>RAIN_HTTP_LIMIT</code>.</p>
 </article>
+<article id="changelog">
+<h1>Changelog</h1>
+<p>All notable changes to Rain. See <a href="https://github.com/abradburne/rain/releases">GitHub Releases ↗</a> for tags and full diffs.</p>
+<h2>v0.0.3 — 2026-12-26</h2>
+<p>A major template, architecture, and Blood 0.0.22 ecosystem release focused on fast SSR views, clean agent-first directory boundaries, live-reloading <code>rain dev</code>, built-in rate limiting, and readable PII-safe logs. Showcased in <a href="https://github.com/abradburne/board-rain">Board ↗</a>.</p>
+<ul>
+<li><strong>Standard agent-first layout (<code>gen/</code>, <code>slices/</code>, <code>views/</code>, <code>assets/</code>, <code>tests/</code>)</strong>: Rain-generated files live under <code>gen/</code> and vertical slices under <code>slices/&lt;op&gt;.blood</code> (keeping <code>namespace app</code> with zero <code>pub</code>/<code>use</code> churn). Legacy flat-root v0.0.1/v0.0.2 apps are auto-detected transparently.</li>
+<li><strong>Static assets &amp; externalized browser runtime</strong>: Externalized the 11.6 KB browser runtime to immutable-cached <code>/_rain/browser.&lt;hash&gt;.js</code> and added symlink-safe <code>/assets/*path</code> serving with <code>ETag</code>/304. Editing files in <code>assets/</code> triggers zero Blood rebuilds.</li>
+<li><strong>Real SSR template compiler (Tiers 1–3)</strong>: Split <code>gen/rain_contract.blood</code> out of <code>gen/rain_views.blood</code> (−71% starter size; −75% in Board), added safe double-quoted attribute bindings (<code>attr_url</code> + safe-prefix checks; <code>on*</code>/<code>style</code>/<code>srcdoc</code>/<code>srcset</code> fail closed), single-buffer <code>{#if}</code>/<code>{#else}</code>/<code>{#each}</code>/<code>{&gt;partial}</code>, typed <code>:i64</code>/<code>:u64</code> bindings, named <code>View&lt;Name&gt;</code> props structs, structured <code>file:line:col</code> JSON diagnostics, and compiler-sealed <code>Markup</code> backed directly by Blood’s <code>http.SafeHtml</code>.</li>
+<li><strong>First-party <code>pkg/watch</code> live reload in <code>rain dev</code></strong>: Watches <code>views/*.rain</code>, <code>web.json</code>, and user <code>.blood</code> files automatically (<code>--no-watch</code> for single-process runs).</li>
+<li><strong>First-party <code>pkg/ratelimit</code> auth throttling</strong>: GCRA rate limiting (<code>60/min</code>, burst <code>20</code>) via <code>RateLimit</code> (<code>LiveRateLimit</code> / <code>NoRateLimit</code>), returning HTTP <code>429</code> + <code>Retry-After</code> on <code>/auth/*</code> bursts.</li>
+<li><strong>Agent-friendly PII-safe <code>http.request</code> stderr logs</strong>: Emits static <code>method</code> and <code>pattern</code> alongside <code>route</code>, <code>status</code>, and <code>through_journal_us</code>, using <code>null</code> instead of <code>4294967295</code> on unmatched 404s.</li>
+</ul>
+<h2>v0.0.2 — 2026-12-26</h2>
+<p>An AI-first release focused on single-turn speed, compiler-backed verification, zero-server route probing, co-located vertical slices, and native MCP integration (for Blood 0.0.22).</p>
+<ul>
+<li><strong>Native stdio MCP server (<code>rain mcp</code>)</strong> exposing <code>rain_context</code>, <code>rain_graph</code>, <code>rain_try</code>, <code>rain_probe</code>, <code>rain_audit</code>, <code>rain_test</code>, and <code>rain_check</code>.</li>
+<li><strong>Speculative transactional intents (<code>rain try</code>) &amp; vertical slices (<code>add_slice</code>)</strong> with typed <code>req</code>/<code>res</code>/<code>res_model</code>/<code>collection</code> contracts, <code>write_once</code> scaffolding, and automatic rollback on failure.</li>
+<li><strong>Zero-server route probing (<code>rain probe</code>) &amp; security sweep (<code>rain audit</code>)</strong> in isolated in-memory SQLite with <code>--matrix</code>, SQL query budgets, and <code>--save-test</code> export.</li>
+<li><strong>Compile-time <code>Authorized</code> capability service</strong> and decoupled <code>FrameworkTests</code>.</li>
+<li><strong>Blood compiler capabilities</strong>: structured capability discovery (<code>blood --json --version</code>), structured <code>faults[]</code> diagnostics, compiler-native <code>rain test --affected</code>, and content-hashed <code>.blood/rain-dev</code> binary caching.</li>
+</ul>
+<h2>v0.0.1</h2>
+<p>Initial pre-alpha release of Rain for Blood 0.0.22: typed SQLite/PostgreSQL models, forward-only checksummed migrations, sessions, CSRF, CSP, WebSockets (<code>live_change</code>), write receipts (<code>write_once</code>), HTML views, typed TypeScript client, durable jobs, storage/S3/image variants, request tracing, and deployment helpers.</p>
+</article>
 </div>
 <div class="rail">
   <div class="city" aria-hidden="true"></div>
@@ -428,8 +454,10 @@ rain release</code></pre>
 <footer>
   <div class="wrap">
     <a href="index.html">Rain</a>
+    <a href="docs.html#changelog">Changelog</a>
     <a href="llms.txt">llms.txt</a>
     <a href="https://github.com/abradburne/rain">Source ↗</a>
+    <a href="https://github.com/abradburne/board-rain">Board ↗</a>
     <a href="https://github.com/abradburne/ember-rain">Ember ↗</a>
     <a href="https://blood-lang.org/">Blood ↗</a>
   </div>

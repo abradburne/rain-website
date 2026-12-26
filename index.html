@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rain — The AI-first web framework for Blood</title>
-<meta name="description" content="Built for AI agents to write, probe, audit, debug and ship Blood web apps fast: native MCP server, speculative intents with auto-rollback, co-located vertical slices, zero-server route probing and compile-time Authorized capabilities.">
+<meta name="description" content="Built for AI agents to write, probe, audit, debug and ship Blood web apps fast: native MCP server, speculative vertical slices, single-buffer SSR views with sealed Markup, live-reloading rain dev, built-in rate limiting and compile-time Authorized capabilities.">
 <link rel="canonical" href="https://bloodrain.dev/">
 <meta name="theme-color" content="#080808">
 <meta property="og:url" content="https://bloodrain.dev/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Rain — The AI-first web framework for Blood">
-<meta property="og:description" content="Native MCP server, speculative intents with auto-rollback, vertical slices, in-memory route probing &amp; security auditing, and compile-time Authorized capabilities.">
+<meta property="og:description" content="Native MCP server, speculative vertical slices with auto-rollback, single-buffer SSR views with sealed Markup, live-reloading rain dev, in-memory route probing &amp; security auditing, and compile-time Authorized capabilities.">
 <meta property="og:image" content="https://bloodrain.dev/assets/rain-social.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css?v=798eba1148ee">
-<link rel="stylesheet" href="home.css?v=b4c61518f9bb">
+<link rel="stylesheet" href="home.css?v=v003showcase">
 <noscript>
   <style>
     .home .switch,.home .search{display:none}
@@ -47,16 +47,16 @@
 <div class="controls"><button id="weather" hidden>Rain ↻</button><button id="motion" hidden>Ⅱ Pause</button></div>
 </div>
 <div class="wide">
-<div class="links"><a href="docs.html">Docs</a><a href="docs.html#agents">Agent guide</a><a href="https://github.com/abradburne/rain">GitHub ↗</a><button class="search" aria-label="Search documentation" aria-keyshortcuts="/">Search [/]</button></div>
+<div class="links"><a href="docs.html">Docs</a><a href="docs.html#agents">Agent guide</a><a href="docs.html#changelog">Changelog</a><a href="https://github.com/abradburne/rain">GitHub ↗</a><button class="search" aria-label="Search documentation" aria-keyshortcuts="/">Search [/]</button></div>
 <div class="headline">
 <h1 aria-label="Rain"><svg viewBox="0 0 296 64" aria-hidden="true" fill="currentColor">
 <g transform="translate(16 0) skewX(-13)"><path d="M0 0H15V42H0zM21 0H36V53H21zM42 0H57V64H42z"/>
 <path fill-rule="evenodd" d="M74 0H112L121 9V30L113 37L123 64H105L96 40H91V64H74ZM91 14V27H104V14ZM127 64L139 0H168L179 64H161L160 52H146L144 64ZM148 39H158L154 13H152ZM185 0H203V64H185ZM211 0H228L244 32V0H260V64H243L227 31V64H211Z"/></g></svg></h1>
-<span class="version">v0.0.2</span>
+<span class="version">v0.0.3</span>
 </div>
 <div class="pitch">
 <p>An <a href="docs.html#agents">AI-first</a> web framework for <a href="https://blood-lang.org/">Blood</a>.</p>
-<p>Native <a href="docs.html#agents">MCP server</a>. Speculative <a href="docs.html#agents">vertical slices</a> with auto-rollback.<br><a href="docs.html#debug">Probe &amp; audit</a> any route in memory—with compile-time <a href="docs.html#auth">Authorized</a> capabilities.</p>
+<p>Native <a href="docs.html#agents">MCP server</a>. Speculative <a href="docs.html#agents">vertical slices</a>. Single-buffer <a href="docs.html#views">SSR views</a> with sealed <code>Markup</code>.<br><a href="docs.html#debug">Probe &amp; audit</a> any route in memory—with live-reloading <code>rain dev</code> and compile-time <a href="docs.html#auth">Authorized</a> capabilities.</p>
 </div>
 <p class="warning"><strong>Pre-alpha.</strong> Never run in production.<br>Built for agents first. Fast to write, check, probe, and ship.</p>
 <div class="setup">
@@ -90,18 +90,31 @@ rain verify --fix --detail</code></pre>
 </div>
 </div>
 </section>
+<section class="wide row" id="showcase">
+<div class="aside"><h2>Built with<br>Rain v0.0.3</h2>
+<p><a href="https://github.com/abradburne/board-rain">Board&nbsp;↗</a> is a multi-tenant Kanban issue tracker built end-to-end by an AI agent on Rain&nbsp;v0.0.3.</p>
+<p>Standard <code>gen/</code>, <code>slices/</code>, <code>views/</code>, <code>assets/</code>, and <code>tests/</code> layout. Single-buffer SSR partials (<code>{&gt;sidebar}</code>, <code>{#each}</code>, <code>{#if}</code>), compiler-sealed <code>Markup</code>, externalized <code>/assets/*</code> with zero inline CSP hashes, live WebSockets, and built-in <code>ratelimit</code>.</p>
+<div class="showcase-links"><a href="https://github.com/abradburne/board-rain">Explore Board ↗</a><a href="docs.html#changelog">v0.0.3 Changelog →</a></div>
+</div>
+<div class="showcase-frame">
+<a href="https://github.com/abradburne/board-rain" aria-label="View Board example app on GitHub"><img src="assets/board-showcase.png" alt="Board multi-tenant Kanban issue tracker built with Rain v0.0.3, showing SSR workspace sidebar, Open/In Progress/Done columns, and live WebSocket status" width="1299" height="1018" loading="lazy"></a>
+<div class="showcase-meta"><span><strong>gen/rain_views.blood</strong> 20 KB (−75%)</span><span><strong>CSP inline hashes</strong> 0</span><span><strong>rain audit</strong> 8/8 routes · 0 findings</span><span><strong>Live reload</strong> pkg/watch + /assets/*</span></div>
+</div>
+</section>
 <section class="wide row directory">
-<div class="aside"><h2>Built for agent speed</h2><p>One-turn speculative edits, cached dev binaries, in-memory route probing, automated security audits, and a built-in stdio MCP server. See <a href="https://github.com/abradburne/board-rain">Board&nbsp;↗</a> (multi-tenant vertical-slice tracker) and <a href="https://github.com/abradburne/ember-rain">Ember&nbsp;↗</a> (private chat).</p><a href="docs.html">All guides →</a></div>
+<div class="aside"><h2>Built for agent speed</h2><p>One-turn speculative edits, live-reloading dev server, cached dev binaries, in-memory route probing, automated security audits, and a built-in stdio MCP server. See <a href="https://github.com/abradburne/board-rain">Board&nbsp;↗</a> (multi-tenant Kanban tracker) and <a href="https://github.com/abradburne/ember-rain">Ember&nbsp;↗</a> (private chat).</p><a href="docs.html">All guides →</a></div>
 <div class="reference">
 <a href="docs.html#agents"><code>rain mcp</code>Native MCP server</a>
-<a href="docs.html#agents"><code>rain try '[{"op":"add_slice",...}]'</code>Vertical slices + rollback</a>
+<a href="docs.html#agents"><code>rain try '[{"op":"add_slice",...}]'</code>Vertical slices in slices/ + rollback</a>
+<a href="docs.html#views"><code>rain views --check</code>SSR partials, sealed Markup, file:line:col</a>
+<a href="docs.html#start"><code>rain dev</code>Live reload via pkg/watch + /assets/*</a>
 <a href="docs.html#debug"><code>rain probe GET /tasks --matrix anonymous,suspended</code>Zero-server probe</a>
 <a href="docs.html#debug"><code>rain audit --max-sql 25</code>Runtime security audit</a>
 <a href="docs.html#agents"><code>rain verify --fix --detail</code>Single-turn verify</a>
-<a href="docs.html#agents"><code>rain test --affected --brief --detail</code>Graph-filtered tests</a>
+<a href="docs.html#agents"><code>rain test --affected --brief --detail</code>Compiler-native affected tests</a>
 </div>
 </section>
 </main>
-<footer class="wide"><a href="docs.html">Docs</a><a href="llms.txt">llms.txt</a><a href="https://github.com/abradburne/board-rain">Board ↗</a><a href="https://github.com/abradburne/ember-rain">Ember ↗</a><a href="https://blood-lang.org/">Blood ↗</a></footer>
+<footer class="wide"><a href="docs.html">Docs</a><a href="docs.html#changelog">Changelog</a><a href="llms.txt">llms.txt</a><a href="https://github.com/abradburne/board-rain">Board ↗</a><a href="https://github.com/abradburne/ember-rain">Ember ↗</a><a href="https://blood-lang.org/">Blood ↗</a></footer>
 <script defer src="sample.js?v=754144d86f21"></script>
 </body></html>

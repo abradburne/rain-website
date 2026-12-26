@@ -1,12 +1,12 @@
-# Rain 0.0.2
+# Rain 0.0.3
 
 > An agent-first web framework for Blood 0.0.22. Pre-alpha. Blood crypto and TLS are unaudited. Use isolated test data.
 
 ## Sources
 
-- [Developer guides](https://bloodrain.dev/docs) and [agent workflow](https://bloodrain.dev/docs#agents).
+- [Developer guides](https://bloodrain.dev/docs), [agent workflow](https://bloodrain.dev/docs#agents), and [changelog](https://bloodrain.dev/docs#changelog).
 
-- [Board example](https://github.com/abradburne/board-rain) — multi-tenant issue tracker using vertical slices (`slice_*.blood`), `Authorized` capability, `write_once`, collections, and `rain probe`/`rain audit`.
+- [Board example](https://github.com/abradburne/board-rain) — multi-tenant Kanban issue tracker on Rain v0.0.3 using the standard `gen/`/`slices/`/`views/`/`assets/`/`tests/` layout, single-buffer SSR partials (`{>sidebar}`, `{#each}`, `{#if}`, `ViewBoard`), compiler-sealed `Markup`, zero-hash strict CSP, `Authorized` capability, `write_once`, `ratelimit`, live WebSockets, and `rain probe`/`rain audit`.
 - [Ember example](https://github.com/abradburne/ember-rain) with private chat and job tracing.
 - [Request debugging](https://github.com/abradburne/rain/blob/main/DEBUGGING.md) and [CLI examples](https://bloodrain.dev/docs#debug).
 - [Rain](https://github.com/abradburne/rain): CLI, generators and examples.
@@ -23,11 +23,13 @@ Connect directly over stdio MCP with `rain mcp` (exposes `rain_context`, `rain_g
 
 Preview checks with `rain verify --plan`. Iterate fast with `rain verify --fix --detail` (auto-refreshes stale local outputs, runs `check` before `test`, and surfaces bounded first-failure diagnostics inline) and `rain test --affected [REV] --brief --detail` (runs only tests matching changes since a snapshot). Run full `rain verify` in a trusted checkout before handoff.
 
-Build the CLI with blood build -o "$HOME/.local/bin/rain" in the Rain checkout. Put that directory on PATH. Create projects outside the checkout with rain new studio and cd studio. Run rain web before customizing main.blood. Run rain dev for an isolated local web app with SQLite and inline job processing.
+Build the CLI with blood build -o "$HOME/.local/bin/rain" in the Rain checkout. Put that directory on PATH. Create projects outside the checkout with rain new studio and cd studio. Run rain web before customizing main.blood. New apps place generated files under `gen/` (`gen/rain_generated.blood`, `gen/rain_web.blood`, `gen/rain_views.blood`, `gen/rain_contract.blood`, `gen/rain_client.ts`, etc.), vertical slices under `slices/<op>.blood`, templates under `views/*.rain`, static assets under `assets/`, and tests under `tests/`. Run `rain dev` for an isolated local web app with SQLite, inline job processing, and native `pkg/watch` live reload (pass `--no-watch` for single-process runs; edits inside `assets/` serve from disk with zero rebuilds).
+
+Static assets in `assets/` are served at `/assets/*path` (symlink-safe, ETag/304, immutable caching for fingerprinted files) and Rain's browser runtime is served externally at `/_rain/browser.<hash>.js`. Templates compile to single-buffer `http.HtmlBuf` writers returning compiler-sealed `Markup` backed by Blood's `http.SafeHtml`, supporting safe double-quoted attribute bindings (`attr_url`/safe prefixes), `{#if}`/`{#else}`/`{#each}`/`{>partial ...}`, typed `:i64`/`:u64` bindings, named `View<Name>` props structs, and structured `file:line:col` JSON diagnostics. Auth endpoints (`/auth/register`, `/auth/login`, `/auth/recover`) are protected by first-party `pkg/ratelimit` (`RateLimit` service, `429` + `Retry-After`). Stderr `http.request` logs emit static `method` and `pattern` (and `null` on unmatched 404s) without leaking raw URLs or PII.
 
 Read AGENTS.md and the relevant Rain skill section. Use rain context for a compact inventory, rain context --snapshot and rain context --since REV for incremental semantic diffs, rain graph --check for compiler-backed call-graph policy checks, rain context find TEXT to search models and public paths, rain context model NAME for declared indexes and relationships and rain context route OPERATION_ID for client types. Use rain context collection OPERATION_ID for query options.
 
-Use `rain try '<JSON>' [--test]` or `rain intent plan|apply '<JSON>' [--expect-rev REV]` to batch schema changes (`add_model`, `add_fields`, `add_index`, `add_unique`), typed routes (`add_route`), and co-located vertical slices (`add_slice` with typed `req`, `res`, `res_model`, `collection`, `sort`, `filters`, `status`, `public`, and `policy`). `add_slice` creates a self-contained `slice_<op>.blood` file automatically wired via `slice_allowed` and `slice_action` in `rain_views.blood`, preventing merge conflicts across features and parallel subagents. `rain try` runs `blood check` (and optional tests) and automatically rolls back every modified or created file on failure.
+Use `rain try '<JSON>' [--test]` or `rain intent plan|apply '<JSON>' [--expect-rev REV]` to batch schema changes (`add_model`, `add_fields`, `add_index`, `add_unique`), typed routes (`add_route`), and co-located vertical slices (`add_slice` with typed `req`, `res`, `res_model`, `collection`, `sort`, `filters`, `status`, `public`, and `policy`). `add_slice` creates a self-contained `slices/<op>.blood` file automatically wired via `slice_allowed` and `slice_action` in `gen/rain_contract.blood`, preventing merge conflicts across features and parallel subagents. `rain try` runs `blood check` (and optional tests) and automatically rolls back every modified or created file on failure.
 
 Declare `needs { Authorized }` on sensitive domain helpers: `web_reply` provides `Authorized` (`Authorized.actor()`, `Authorized.route()`) only after `web_allowed` approves the request, turning authorization bypasses into Blood compile errors.
 
