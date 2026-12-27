@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css?v=798eba1148ee">
-<link rel="stylesheet" href="home.css?v=v003showcase">
+<link rel="stylesheet" href="home.css?v=v004showcase">
 <noscript>
   <style>
     .home .switch,.home .search{display:none}
@@ -62,9 +62,9 @@
 <div class="setup">
 <div class="switch" role="group" aria-label="Quickstart method"><button aria-pressed="true" aria-controls="agent" data-target="agent">Agent</button><button aria-pressed="false" aria-controls="shell" data-target="shell">Terminal</button></div>
 <div class="panel">
-<pre id="agent"><code>Set up Rain from <span>https://github.com/abradburne/rain</span>, create a web app with rain new studio &amp;&amp; rain web, and connect via rain mcp (or use rain try with add_slice, rain probe, rain audit, and rain verify --fix --detail).</code></pre>
+<pre id="agent"><code>Set up Rain from <span>https://github.com/abradburne/rain</span>, create a lean web app with rain new studio &amp;&amp; cd studio &amp;&amp; rain web &amp;&amp; blood pkg lock, and connect via rain mcp (or use rain try with add_slice, rain probe, rain audit, and rain verify --fix --detail).</code></pre>
 <pre id="shell" hidden><span># Zero-server AI-first loop</span>
-<code>rain new studio &amp;&amp; cd studio &amp;&amp; rain web
+<code>rain new studio &amp;&amp; cd studio &amp;&amp; rain web &amp;&amp; blood pkg lock
 rain try '[{"op":"add_model","name":"Task","fields":["title:string"]},{"op":"add_slice","method":"get","path":"/tasks","id":"listTasks","res_model":"Task","collection":true,"policy":"authenticated"}]'
 rain probe GET /tasks --matrix anonymous,suspended --assert-status 200 --assert-sql-max 5
 rain audit --max-sql 25
