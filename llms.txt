@@ -1,4 +1,4 @@
-# Rain 0.0.3
+# Rain 0.0.4
 
 > An agent-first web framework for Blood 0.0.22. Pre-alpha. Blood crypto and TLS are unaudited. Use isolated test data.
 
@@ -6,7 +6,7 @@
 
 - [Developer guides](https://bloodrain.dev/docs), [agent workflow](https://bloodrain.dev/docs#agents), and [changelog](https://bloodrain.dev/docs#changelog).
 
-- [Board example](https://github.com/abradburne/board-rain) — multi-tenant Kanban issue tracker on Rain v0.0.3 using the standard `gen/`/`slices/`/`views/`/`assets/`/`tests/` layout, single-buffer SSR partials (`{>sidebar}`, `{#each}`, `{#if}`, `ViewBoard`), compiler-sealed `Markup`, zero-hash strict CSP, `Authorized` capability, `write_once`, `ratelimit`, live WebSockets, and `rain probe`/`rain audit`.
+- [Board example](https://github.com/abradburne/board-rain) — multi-tenant Kanban issue tracker on Rain v0.0.4 using the lean SQLite runtime (`rain.features`), standard `gen/`/`slices/`/`views/`/`assets/`/`tests/` layout, single-buffer SSR partials (`{>sidebar}`, `{#each}`, `{#if}`, `ViewBoard`), compiler-sealed `Markup`, zero-hash strict CSP, `Authorized` capability, `write_once`, `ratelimit`, live WebSockets, and sustained load/failover tests (`LOAD.md`, 5,666 req/s across two local PostgreSQL listeners).
 - [Ember example](https://github.com/abradburne/ember-rain) with private chat and job tracing.
 - [Request debugging](https://github.com/abradburne/rain/blob/main/DEBUGGING.md) and [CLI examples](https://bloodrain.dev/docs#debug).
 - [Rain](https://github.com/abradburne/rain): CLI, generators and examples.
@@ -19,7 +19,7 @@
 
 ## Local workflow
 
-Connect directly over stdio MCP with `rain mcp` (exposes `rain_context`, `rain_graph`, `rain_try`, `rain_probe`, `rain_audit`, `rain_test`, and `rain_check`), or drive the CLI directly. Runtime and debug commands (`doctor`, `watch`, `explain`, `replay`, `probe`, `audit`, `status`, `migrate`, `jobs`, `storage`) reuse a content-hashed dev binary under `.blood/rain-dev` to execute in milliseconds when sources are unchanged.
+Connect directly over stdio MCP with `rain mcp` (exposes `rain_context`, `rain_graph`, `rain_plan`, `rain_verify`, `rain_try`, `rain_probe`, `rain_audit`, `rain_test`, and `rain_check` with `structuredContent`), or drive the CLI directly. Use `rain features` / `rain features set [--postgres] [--storage] [--s3] [--images]` to select optional runtime capabilities (`[]` defaults to SQLite-only). Use `rain intent recover [--rollback]` after an interrupted journaled write. Runtime and debug commands (`doctor`, `watch`, `explain`, `replay`, `probe`, `audit`, `status`, `migrate`, `jobs`, `storage`) reuse a content-hashed dev binary under `.blood/rain-dev` to execute in milliseconds when sources are unchanged.
 
 Preview checks with `rain verify --plan`. Iterate fast with `rain verify --fix --detail` (auto-refreshes stale local outputs, runs `check` before `test`, and surfaces bounded first-failure diagnostics inline) and `rain test --affected [REV] --brief --detail` (runs only tests matching changes since a snapshot). Run full `rain verify` in a trusted checkout before handoff.
 
