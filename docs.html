@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Documentation — Rain 0.0.4</title>
+<title>Documentation — Rain 0.0.5</title>
 <meta name="description" content="Build web apps in Blood with typed routes, server-rendered HTML, TypeScript clients, durable jobs and a CLI that agents can inspect.">
 <link rel="canonical" href="https://bloodrain.dev/docs">
 <meta property="og:url" content="https://bloodrain.dev/docs">
@@ -37,7 +37,7 @@
     <a href="index.html" class="logo" aria-label="Rain home"><svg viewBox="0 0 296 64" aria-hidden="true" fill="currentColor">
 <g transform="translate(16 0) skewX(-13)"><path d="M0 0H15V42H0zM21 0H36V53H21zM42 0H57V64H42z"/>
 <path fill-rule="evenodd" d="M74 0H112L121 9V30L113 37L123 64H105L96 40H91V64H74ZM91 14V27H104V14ZM127 64L139 0H168L179 64H161L160 52H146L144 64ZM148 39H158L154 13H152ZM185 0H203V64H185ZM211 0H228L244 32V0H260V64H243L227 31V64H211Z"/></g></svg></a>
-    <span class="version">v0.0.4</span>
+    <span class="version">v0.0.5</span>
     <a class="docs-link" aria-current="page" href="docs.html">Docs</a>
     <a href="docs.html#agents">Agent guide</a>
     <a class="source" href="https://github.com/abradburne/rain">GitHub ↗</a>
@@ -88,7 +88,7 @@ rain dev</code></pre>
 <p>Open <a href="http://127.0.0.1:3000">127.0.0.1:3000</a> and register a disposable account. Dev mode applies migrations, runs a local server with inline job processing, and watches <code>views/*.rain</code>, <code>web.json</code>, and user <code>.blood</code> files via Blood’s <code>pkg/watch</code> for automatic live reload (pass <code>--no-watch</code> for single-process runs). Edits inside <code>assets/</code> serve straight from disk with zero rebuilds.</p>
 <p>Run <code>rain web</code> before editing <code>main.blood</code>. New apps organize generated files under <code>gen/</code>, vertical slices under <code>slices/</code>, templates under <code>views/</code>, static files under <code>assets/</code>, and tests under <code>tests/</code>.</p>
 <h2>What’s safe to use?</h2>
-<p>Rain 0.0.4 is pre-alpha. Blood’s cryptography and TLS are unaudited. Use disposable data in isolated environments. Keep real credentials and sensitive workloads out of these experiments.</p>
+<p>Rain 0.0.5 is pre-alpha. Blood’s cryptography and TLS are unaudited. Use disposable data in isolated environments. Keep real credentials and sensitive workloads out of these experiments.</p>
 </article>
 <article id="agents">
 <h1>Agent workflow</h1>
@@ -420,6 +420,14 @@ rain release</code></pre>
 <article id="changelog">
 <h1>Changelog</h1>
 <p>All notable changes to Rain. See <a href="https://github.com/abradburne/rain/releases">GitHub Releases ↗</a> for tags and full diffs.</p>
+<h2>v0.0.5 — 2026-12-27</h2>
+<p>An agent-productivity and fault-resilience release driven by a 5-task automated agent evaluation suite and <code>crip</code> fault-injection testing.</p>
+<ul>
+<li><strong>5-task automated agent eval harness (<code>evals/setup.sh</code>)</strong>: Benchmarks multi-tenant comments/permissions, tenant-scoped FTS5 search, single-use SHA-256 invitations, N+1 SQL diagnosis &amp; fix (17 → 2 SQL statements), and non-breaking schema/API evolution (5/5 passing, 55/55 audit checks, 0 findings).</li>
+<li><strong>Exact model helper signatures</strong>: <code>rain context model NAME</code> and <code>add_slice</code> stubs expose exact <code>save_&lt;plural&gt;</code>, <code>find_&lt;plural&gt;</code>, <code>Draft&lt;Model&gt;</code>, and <code>PageInfo</code> signatures.</li>
+<li><strong>Web &amp; test DX helpers</strong>: Added <code>query_param(req, name)</code>, status-aware <code>write_response_status(req, outcome, status)</code>, <code>test_get</code> / <code>test_post_json</code> (auto-attaching Cookie + CSRF + Idempotency-Key), and <code>x-rain-idempotency-secret</code> for one-time secret replays in <code>rain audit</code>.</li>
+<li><strong>Fault resilience &amp; slice fixes</strong>: Fixed <code>add_slice</code> <code>moved_read_param</code>, wired <code>std.sys.Random</code> into <code>slice_action</code>/<code>web_action</code>, gave <code>replay_fixture</code> DB/session capabilities, made <code>rain web</code> resumable after partial writes (#1), and returned <code>503 Account created</code> if session storage fails after <code>/auth/register</code> commits (#3).</li>
+</ul>
 <h2>v0.0.4 — 2026-12-27</h2>
 <p>A performance, reliability, and agent-experience release introducing selectable lean runtimes, crash-safe intent recovery, horizontal scaling templates, release rehearsal, and sustained load/failover verification.</p>
 <ul>
