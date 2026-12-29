@@ -420,6 +420,21 @@ rain release</code></pre>
 <article id="changelog">
 <h1>Changelog</h1>
 <p>All notable changes to Rain. See <a href="https://github.com/abradburne/rain/releases">GitHub Releases ↗</a> for tags and full diffs.</p>
+<h2>v0.0.7 — 2026-12-29</h2>
+<p>A single-binary HTTPS, IO-worker, and real-world DX release shaped by building and load-testing Shelf (<strong>58,266 req/s</strong> raw HTTP, <strong>2,814–4,107 req/s</strong> authenticated SSR/API, <strong>1,930 writes/s</strong> SQLite WAL in <strong>34 MiB RAM</strong> on Blood 0.0.25).</p>
+<ul>
+<li><strong>Built-in pure-Blood TLS 1.3 &amp; ACME v2 (<code>--tls</code>)</strong>: Opt-in <code>rain new app --tls</code> / <code>rain features set --tls</code> adds pure-Blood TLS 1.3 termination (<code>http.BoundServer.run_tls</code> + <code>Strict-Transport-Security</code>), RFC 8555 ACME v2 client (<code>ES256</code> JWS, RFC 7638 JWK thumbprint, PKCS#8 PEM, PKCS#10 CSR with SAN), HTTP-01 challenge responder, durable cert storage, <code>./rain-app tls status|self-signed|renew</code>, and <code>CAP_NET_BIND_SERVICE</code> in <code>deploy/rain-web.service</code>.</li>
+<li><strong>Out-of-transaction IO job primitives</strong>: Exposed <code>claim_next_job(queue, now)</code> and <code>complete_job(job, now, problem)</code> alongside <code>renew_job</code> so outbound HTTP/webhook/email workers run outside <code>sql.tx_write</code> with full durable leasing and backoff retries.</li>
+<li><strong>1-line <code>WebTests</code> helpers &amp; zero-noise lint</strong>: Added <code>test_user</code>, <code>test_put_json</code>, and <code>test_delete</code> in <code>gen/rain_web.blood</code>, plus default <code>blood-lint.json</code> in <code>rain new</code>.</li>
+<li><strong>Live-build view, asset &amp; audit guardrails</strong>: Compile-time <code>signup_form_outside_form</code> check, <code>/assets/rain.js</code> named-import validation, <code>/live/*</code> WebSocket <code>location.reload()</code> loop detection, <code>PRIMARY KEY</code> skip in <code>audit_missing_indexes</code>, and plain <code>blood --json check</code> fallback in <code>rain verify</code> on stock Blood 0.0.25.</li>
+</ul>
+<h2>v0.0.6 — 2026-12-28</h2>
+<p>A Blood 0.0.25 ecosystem, verification, and diagnostics release adopting first-party <code>pkg/html</code>, <code>pkg/verify</code> finite-state model checking, and native fuzzing.</p>
+<ul>
+<li><strong>First-party <code>pkg/html</code></strong>: <code>Markup</code> seals <code>html.Html</code> and templates compile to <code>html.Buffer</code>, with typed <code>{@link:Url}</code> bindings, <code>json_script</code> (<code>html.Buffer.js_value</code>), and <code>view_classes</code> / <code>view_attrs</code> / <code>view_url</code> / <code>view_local_url</code> helpers.</li>
+<li><strong><code>pkg/verify</code> model checks &amp; native fuzzing</strong>: Exhaustive finite-state proofs + mutation gates for <code>write_once</code>, sessions, and durable job leases under <code>test_deps</code>, plus native <code>(seed: u64, mut t: std.Tape)</code> fuzz tests and <code>rain test --fuzz</code> / <code>--asan</code> / <code>--frozen</code> / <code>--read-only-store</code>.</li>
+<li><strong>Stock Blood 0.0.25 tooling</strong>: <code>rain test --affected</code> BFS via <code>blood show --callers</code>, <code>rain fix --preview</code> dead-code detection (<code>blood lint --dead</code>), <code>rain fix --lint</code> (<code>blood lint --fix</code>), <code>--slot</code> store isolation, and SQLite <code>EXPLAIN QUERY PLAN</code> N+1 &amp; missing-index hints in <code>rain probe</code> / <code>rain audit</code>.</li>
+</ul>
 <h2>v0.0.5 — 2026-12-27</h2>
 <p>An agent-productivity and fault-resilience release driven by a 5-task automated agent evaluation suite and <code>crip</code> fault-injection testing.</p>
 <ul>

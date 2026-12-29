@@ -18,7 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css?v=798eba1148ee">
-<link rel="stylesheet" href="home.css?v=v004showcase">
+<link rel="stylesheet" href="home.css?v=v007bench">
 <noscript>
   <style>
     .home .switch,.home .search{display:none}
@@ -47,16 +47,16 @@
 <div class="controls"><button id="weather" hidden>Rain ↻</button><button id="motion" hidden>Ⅱ Pause</button></div>
 </div>
 <div class="wide">
-<div class="links"><a href="docs.html">Docs</a><a href="docs.html#agents">Agent guide</a><a href="docs.html#changelog">Changelog</a><a href="https://github.com/abradburne/rain">GitHub ↗</a><button class="search" aria-label="Search documentation" aria-keyshortcuts="/">Search [/]</button></div>
+<div class="links"><a href="#benchmarks">Benchmarks</a><a href="docs.html">Docs</a><a href="docs.html#agents">Agent guide</a><a href="docs.html#changelog">Changelog</a><a href="https://github.com/abradburne/rain">GitHub ↗</a><button class="search" aria-label="Search documentation" aria-keyshortcuts="/">Search [/]</button></div>
 <div class="headline">
 <h1 aria-label="Rain"><svg viewBox="0 0 296 64" aria-hidden="true" fill="currentColor">
 <g transform="translate(16 0) skewX(-13)"><path d="M0 0H15V42H0zM21 0H36V53H21zM42 0H57V64H42z"/>
 <path fill-rule="evenodd" d="M74 0H112L121 9V30L113 37L123 64H105L96 40H91V64H74ZM91 14V27H104V14ZM127 64L139 0H168L179 64H161L160 52H146L144 64ZM148 39H158L154 13H152ZM185 0H203V64H185ZM211 0H228L244 32V0H260V64H243L227 31V64H211Z"/></g></svg></h1>
-<span class="version">v0.0.5</span>
+<span class="version">v0.0.7</span>
 </div>
 <div class="pitch">
 <p>An <a href="docs.html#agents">AI-first</a> web framework for <a href="https://blood-lang.org/">Blood</a>.</p>
-<p>Native <a href="docs.html#agents">MCP server</a>. Speculative <a href="docs.html#agents">vertical slices</a>. Single-buffer <a href="docs.html#views">SSR views</a> with sealed <code>Markup</code>.<br><a href="docs.html#debug">Probe &amp; audit</a> any route in memory—with live-reloading <code>rain dev</code> and compile-time <a href="docs.html#auth">Authorized</a> capabilities.</p>
+<p>Native <a href="docs.html#agents">MCP server</a>. Speculative <a href="docs.html#agents">vertical slices</a>. Single-buffer <a href="docs.html#views">SSR views</a> on <code>pkg/html</code>.<br><a href="docs.html#debug">Probe &amp; audit</a> any route in memory—with optional built-in <code>--tls</code> HTTPS, <code>pkg/verify</code> model checks, and 6&nbsp;MB single-binary deploys.</p>
 </div>
 <p class="warning"><strong>Pre-alpha.</strong> Never run in production.<br>Built for agents first. Fast to write, check, probe, and ship.</p>
 <div class="setup">
@@ -90,11 +90,39 @@ rain verify --fix --detail</code></pre>
 </div>
 </div>
 </section>
+<section class="wide row" id="benchmarks">
+<div class="aside"><h2>Measured<br>performance</h2>
+<p>Single <strong>6.1&nbsp;MB</strong> native binary running on Blood&nbsp;0.0.25 with pure-Blood SQLite WAL, SSR <code>pkg/html</code> views, ranked search, sessions, CSRF, idempotent writes, and live WebSockets.</p>
+<p>399,007 requests across 7 sustained load phases: <strong>100.00% success</strong>, zero 5xx errors, zero dropped WebSockets, flat <strong>34&nbsp;MiB RSS</strong> at 15,800 rows.</p>
+<a href="docs.html#changelog">v0.0.7 Changelog →</a></div>
+<div class="bench-wrap">
+<div class="bench-kpis">
+  <div class="bench-tile"><strong>58,266</strong><span>req/s raw HTTP<br>p99 2.1 ms · c=64</span></div>
+  <div class="bench-tile"><strong>4,107</strong><span>req/s auth JSON API<br>p99 29.7 ms · c=32</span></div>
+  <div class="bench-tile"><strong>2,814</strong><span>req/s full SSR HTML<br>p99 27.4 ms · c=32</span></div>
+  <div class="bench-tile"><strong>1,930</strong><span>writes/s SQLite WAL<br>p99 24.9 ms · c=16</span></div>
+</div>
+<div class="bench-box">
+<table class="bench-table">
+  <thead><tr><th>Workload (single process, SQLite WAL)</th><th>Req/s</th><th>p50</th><th>p99</th><th>RSS</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /_rain/live</code> <em>(health probe, c=64)</em></td><td><strong>58,266</strong></td><td>1.1 ms</td><td>2.1 ms</td><td>29.5 MiB</td></tr>
+    <tr><td><code>GET /api/bookmarks</code> <em>(auth + 50 rows JSON, c=32)</em></td><td><strong>4,107</strong></td><td>5.4 ms</td><td>29.7 ms</td><td>32.0 MiB</td></tr>
+    <tr><td><code>GET /api/bookmarks?q=systems</code> <em>(ranked search, c=32)</em></td><td><strong>4,057</strong></td><td>5.8 ms</td><td>25.6 ms</td><td>32.0 MiB</td></tr>
+    <tr><td><code>GET /</code> <em>(auth + 50-card SSR HTML, c=32)</em></td><td><strong>2,814</strong></td><td>9.4 ms</td><td>27.4 ms</td><td>32.7 MiB</td></tr>
+    <tr><td><code>POST /api/bookmarks</code> <em>(CSRF + write_once + index, c=16)</em></td><td><strong>1,930</strong></td><td>3.6 ms</td><td>24.9 ms</td><td>33.2 MiB</td></tr>
+    <tr><td>Board 2-node PostgreSQL <em>(sustained mixed + failover)</em></td><td><strong>5,666</strong></td><td>—</td><td>9.4 ms</td><td>12.1 MiB*</td></tr>
+  </tbody>
+</table>
+<div class="bench-note">Measured locally on Apple Silicon (Rain v0.0.6/v0.0.7, Blood 0.0.25, <code>--release --opt z</code>). Idle RSS: <strong>8.6&nbsp;MiB</strong>; post-load RSS after 15,800 writes &amp; 8 live WebSockets: <strong>34.0&nbsp;MiB</strong>. *Board idle RSS per listener.</div>
+</div>
+</div>
+</section>
 <section class="wide row" id="showcase">
 <div class="aside"><h2>Built with<br>Rain v0.0.4</h2>
 <p><a href="https://github.com/abradburne/board-rain">Board&nbsp;↗</a> is a multi-tenant Kanban issue tracker running Rain&nbsp;v0.0.4’s lean SQLite runtime.</p>
 <p>Standard <code>gen/</code>, <code>slices/</code>, <code>views/</code>, <code>assets/</code>, and <code>tests/</code> layout. Single-buffer SSR partials (<code>{&gt;sidebar}</code>, <code>{#each}</code>, <code>{#if}</code>), compiler-sealed <code>Markup</code>, zero inline CSP hashes, live WebSockets, <code>ratelimit</code>, and sustained load/failover drills.</p>
-<div class="showcase-links"><a href="https://github.com/abradburne/board-rain">Explore Board ↗</a><a href="docs.html#changelog">v0.0.5 Changelog →</a></div>
+<div class="showcase-links"><a href="https://github.com/abradburne/board-rain">Explore Board ↗</a><a href="docs.html#changelog">v0.0.7 Changelog →</a></div>
 </div>
 <div class="showcase-frame">
 <a href="https://github.com/abradburne/board-rain" aria-label="View Board example app on GitHub"><img src="assets/board-showcase.png" alt="Board multi-tenant Kanban issue tracker built with Rain v0.0.4, showing SSR workspace sidebar, Open/In Progress/Done columns, and live WebSocket status" width="1299" height="1018" loading="lazy"></a>
@@ -111,8 +139,8 @@ rain verify --fix --detail</code></pre>
 <a href="docs.html#debug"><code>rain probe GET /tasks --matrix anonymous,suspended</code>Zero-server probe</a>
 <a href="docs.html#debug"><code>rain audit --max-sql 25</code>Runtime security audit</a>
 <a href="docs.html#agents"><code>rain verify --fix --detail</code>Assets, audit, browser &amp; checks</a>
-<a href="docs.html#release"><code>rain features set --postgres</code>Selectable lean runtimes</a>
-<a href="docs.html#agents"><code>rain test --affected --brief --detail</code>Compiler-native affected tests</a>
+<a href="docs.html#release"><code>rain features set --postgres --tls</code>Lean runtimes + built-in TLS 1.3 &amp; ACME</a>
+<a href="docs.html#agents"><code>rain test --affected --brief --detail</code>Affected tests, --fuzz &amp; pkg/verify</a>
 </div>
 </section>
 </main>
