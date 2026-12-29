@@ -16,7 +16,8 @@
 
 - [Developer guides](https://bloodrain.dev/docs), [agent workflow](https://bloodrain.dev/docs#agents), and [changelog](https://bloodrain.dev/docs#changelog).
 
-- [Board example](https://github.com/abradburne/board-rain) — multi-tenant Kanban issue tracker on Rain v0.0.4 using the lean SQLite runtime (`rain.features`), standard `gen/`/`slices/`/`views/`/`assets/`/`tests/` layout, single-buffer SSR partials (`{>sidebar}`, `{#each}`, `{#if}`, `ViewBoard`), compiler-sealed `Markup`, zero-hash strict CSP, `Authorized` capability, `write_once`, `ratelimit`, live WebSockets, and sustained load/failover tests (`LOAD.md`, 5,666 req/s across two local PostgreSQL listeners).
+- [Shelf example](https://github.com/abradburne/shelf-rain) — personal read-it-later & bookmark archive on Rain v0.0.7 + Blood 0.0.25 (6.1 MB single binary, SSRF-safe `blood-fetch` URL enrichment, ranked full-text search, `{#param}` typed partials, live `/live/me` WebSockets, Bookmarklet, and 39/39 `rain audit` checks; benchmarked at 57k–58k req/s raw HTTP, 4.5k req/s auth JSON, 3.2k req/s SSR HTML, 1.9k writes/s SQLite WAL in 34 MiB RAM).
+- [Board example](https://github.com/abradburne/board-rain) — multi-tenant Kanban issue tracker on Rain v0.0.7 using the lean SQLite runtime (`rain.features`), standard `gen/`/`slices/`/`views/`/`assets/`/`tests/` layout, single-buffer SSR partials (`{>sidebar}`, `{#each}`, `{#if}`, `ViewBoard`), compiler-sealed `Markup`, zero-hash strict CSP, `Authorized` capability, `write_once`, `ratelimit`, live WebSockets, and sustained load/failover tests (`LOAD.md`, 5,666 req/s across two local PostgreSQL listeners).
 - [Ember example](https://github.com/abradburne/ember-rain) with private chat and job tracing.
 - [Request debugging](https://github.com/abradburne/rain/blob/main/DEBUGGING.md) and [CLI examples](https://bloodrain.dev/docs#debug).
 - [Rain](https://github.com/abradburne/rain): CLI, generators and examples.
