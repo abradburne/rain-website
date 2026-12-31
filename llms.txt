@@ -1,4 +1,4 @@
-# Rain 0.0.7
+# Rain 0.0.8
 
 > An agent-first web framework for Blood 0.0.25. Pre-alpha. Blood crypto and TLS are unaudited. Use isolated test data.
 
@@ -30,7 +30,7 @@
 
 ## Local workflow
 
-Connect directly over stdio MCP with `rain mcp` (exposes `rain_context`, `rain_graph`, `rain_plan`, `rain_verify`, `rain_try`, `rain_probe`, `rain_audit`, `rain_test`, and `rain_check` with `structuredContent`), or drive the CLI directly. Use `rain features` / `rain features set [--postgres] [--storage] [--s3] [--images] [--tls]` to select optional runtime capabilities (`[]` defaults to SQLite-only; `--tls` adds built-in pure-Blood TLS 1.3 + ACME v2 HTTPS). Use `rain intent recover [--rollback]` after an interrupted journaled write. Runtime and debug commands (`doctor`, `watch`, `explain`, `replay`, `probe`, `audit`, `status`, `migrate`, `jobs`, `storage`) reuse a content-hashed dev binary under `.blood/rain-dev` to execute in milliseconds when sources are unchanged.
+Connect directly over stdio MCP with `rain mcp` (exposes `rain_context`, `rain_graph`, `rain_plan`, `rain_verify`, `rain_try`, `rain_probe`, `rain_audit`, `rain_test`, and `rain_check` with `structuredContent`), or drive the CLI directly. Run `rain version --check` before scaffolding to verify compiler capabilities. Canonical migration history lives in `rain.schema` so `gen/` is fully recoverable via `rain upgrade`. Use `rain features` / `rain features set [--postgres] [--storage] [--s3] [--images] [--tls]` to select optional runtime capabilities (`[]` defaults to SQLite-only; `--tls` adds built-in pure-Blood TLS 1.3 + ACME v2 HTTPS). Declare optional secondary Blood binaries in `rain.binaries` for `rain build` and `rain release [--check]`. For out-of-transaction background work (file conversion, webhooks, subprocesses), declare `external_queues()` and implement `perform_external_job(job, now)` in `jobs.blood`, served by dedicated `jobs worker QUEUE` processes (`RAIN_WORKER_STOP_FILE`, `RAIN_WORKER_MAX_JOBS`, `jobs enqueue QUEUE WORKER [ARGS_JSON]`). For non-cookie device/token endpoints, set `"x-rain-auth": "custom"` alongside `"x-rain-route": true` and implement `web_custom_action(req)`. Use `rain intent recover [--rollback]` after an interrupted journaled write. Runtime and debug commands (`doctor`, `watch`, `explain`, `replay`, `probe`, `audit`, `status`, `migrate`, `jobs`, `storage`) reuse a content-hashed dev binary under `.blood/rain-dev` to execute in milliseconds when sources are unchanged.
 
 Preview checks with `rain verify --plan`. Iterate fast with `rain verify --fix --detail` (auto-refreshes stale local outputs, runs `check` before `test`, and surfaces bounded first-failure diagnostics inline) and `rain test --affected [REV] --brief --detail` (runs only tests matching changes since a snapshot). Run full `rain verify` in a trusted checkout before handoff.
 
