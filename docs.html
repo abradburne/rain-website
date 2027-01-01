@@ -421,7 +421,7 @@ rain release</code></pre>
 <h1>Changelog</h1>
 <p>All notable changes to Rain. See <a href="https://github.com/abradburne/rain/releases">GitHub Releases ↗</a> for tags and full diffs.</p>
 <h2>v0.0.9 — 2027-01-01</h2>
-<p>A workers, public-API, routing, and schema-ergonomics release shaped by building Pulse (uptime monitoring with outbound HTTPS probing, concurrent workers, public status pages, and HMAC-signed webhooks on Blood 0.0.28).</p>
+<p>A workers, public-API, routing, and schema-ergonomics release shaped by building <a href="https://github.com/abradburne/pulse-rain">Pulse ↗</a> (uptime monitoring with outbound HTTPS probing, concurrent workers, public status pages, and HMAC-signed webhooks on Blood 0.0.28).</p>
 <ul>
 <li><strong>Full outbound networking &amp; parallel workers (<code>jobs.blood</code>)</strong>: Threaded <code>http.Client</code>, <code>tls.Tls</code>, <code>crypto.Crypto</code>, <code>std.sys.Dns</code>, <code>std.sys.TlsRoots</code>, and <code>std.sys.Random</code> into <code>perform_external_job(job, now)</code>. Added independent <code>RAIN_WORKER_ALLOW_HTTP=1</code> and <code>RAIN_WORKER_ALLOW_PRIVATE_IPS=1</code> flags (plus <code>RAIN_WORKER_ALLOW_LOCAL=1</code> dev shorthand), <code>jobs worker [QUEUE] --concurrency N</code> (<code>1..64</code>) spawning supervised child worker processes via <code>std.os.self_path()</code>, and <code>claim_next_jobs(queue, now, limit)</code> for batch <code>http.Client.execute_all</code> loops.</li>
 <li><strong>Managed dev workers (<code>rain dev --with-workers</code>)</strong>: Spawns <code>jobs worker &lt;queue&gt;</code> for declared <code>external_queues()</code> and any <code>"dev": true</code> entries in <code>rain.binaries</code> (combinable with <code>--no-watch</code>), restarting them on rebuild and cleaning up on exit.</li>
@@ -509,6 +509,7 @@ rain release</code></pre>
     <a href="docs.html#changelog">Changelog</a>
     <a href="llms.txt">llms.txt</a>
     <a href="https://github.com/abradburne/rain">Source ↗</a>
+    <a href="https://github.com/abradburne/pulse-rain">Pulse ↗</a>
     <a href="https://github.com/abradburne/shelf-rain">Shelf ↗</a>
     <a href="https://github.com/abradburne/board-rain">Board ↗</a>
     <a href="https://github.com/abradburne/ember-rain">Ember ↗</a>
